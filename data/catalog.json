@@ -304,7 +304,7 @@
     },
     "bAllowReloadAsDriver": true,
     "bHasBombBayDoors": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -413,7 +413,7 @@
       "bHasTierUpgrades": false
     },
     "bHasRetractableLandingGear": false,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -528,7 +528,7 @@
     "bCanFireWithLandingGearDown": true,
     "bCanLowerGearWithBombBayDoorsOpen": true,
     "bHasBombBayDoors": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -639,7 +639,7 @@
       }
     ],
     "bAllowReloadAsDriver": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -758,7 +758,7 @@
     ],
     "bAllowReloadAsDriver": true,
     "bCanBeRepairedByLargeShips": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -892,7 +892,7 @@
       }
     ],
     "bAllowReloadAsDriver": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -937,6 +937,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 1,
       "Cad": 40.4,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -950,6 +957,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 15,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 120,
       "RudderLength": 100,
       "RudderTurnRate": 90,
@@ -1024,7 +1034,7 @@
     },
     "bCanUseStructures": true,
     "bHasBackDoors": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -1131,7 +1141,7 @@
     "bCanUseStructures": true,
     "bHasBackDoors": true,
     "bHasRetractableLandingGear": false,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -1808,7 +1818,7 @@
       "zh": "受损的飞行器部件"
     },
     "CodeName": "AircraftPartSmallEngineWreckedC",
-    "Description": "A damaged aircraft engine from a small Colonial aircraft that can be repaired at aircraft facilities.",
+    "Description": "A damaged engine from a small Colonial aircraft that can be repaired at aircraft facilities.",
     "DescriptionLocales": {
       "de": "Ein beschädigter Motor eines kleinen Colonial Flugzeug, welcher in einer Flugzeugfabrik repariert werden kann.",
       "en": "A damaged aircraft engine from a small Colonial aircraft that can be repaired at aircraft facilities.",
@@ -1880,7 +1890,7 @@
       "zh": "受损的飞行器部件"
     },
     "CodeName": "AircraftPartSmallEngineWreckedW",
-    "Description": "A damaged aircraft engine from a small Warden aircraft that can be repaired at aircraft facilities.",
+    "Description": "A damaged engine from a small Warden aircraft that can be repaired at aircraft facilities.",
     "DescriptionLocales": {
       "de": "Ein beschädigter Flugzeugmotor eines kleinen Warden Flugzeugs, welcher in Flugzeugfabriken repariert werden kann.",
       "en": "A damaged aircraft engine from a small Warden aircraft that can be repaired at aircraft facilities.",
@@ -2227,6 +2237,209 @@
     "bIsStockpilable": true
   },
   {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
+      "AddedHeat": 0,
+      "BreachingModifier": 1,
+      "Damage": 220,
+      "DamageFalloff": 0,
+      "DamageInnerRadius": 50,
+      "DamageType": {
+        "DescriptionDetails": "High chance to penetrate armoured vehicles",
+        "DisplayName": "Armour Piercing",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeAPIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPArmourPiercingAirRocketDamageType.0",
+        "TankArmourEffectType": "ETankArmourEffectType::Large",
+        "Type": "EDamageType::ArmourPiercing",
+        "VehicleSubsystemDisableMultipliers": 0.5,
+        "bApplyTankArmourAngleRangeBonuses": false,
+        "bApplyTankArmourMechanics": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 200,
+      "Suppression": 20
+    },
+    "ChassisName": "Air-to-Surface Rocket",
+    "CodeName": "AircraftRocketAmmo",
+    "Description": "These high-speed rockets penetrate enemy armour to efficiently disable vehicles when fired in quick succession.",
+    "DisplayName": "Cloud Tooth Rocket",
+    "Encumbrance": 190,
+    "FactionVariant": "EFactionId::Wardens",
+    "Icon": "War/Content/Textures/UI/ItemIcons/AircraftRocketAmmoItemIcon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 120
+        }
+      ],
+      "CrateProductionTime": 65,
+      "CrateRetrieveTime": 10,
+      "QuantityPerCrate": 15,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 3
+    },
+    "ItemFlagsMask": 17,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": true
+    },
+    "ItemProfileType": "EItemProfileType::HeavyAmmo",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPAircraftRocketAmmoPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeAPIcon.0",
+    "bIsCratable": true,
+    "bIsStockpilable": true
+  },
+  {
+    "ArmourType": "EArmourType::Tier1Aircraft",
+    "BombProjectileClass": "War/Content/Blueprints/Vehicles/AircraftRocketW/BPRocketWRpgProjectile.0",
+    "BomberSeatIndex": 0,
+    "BombsLoadedPerTransfer": 4,
+    "ChassisName": "Rocket-Armed Aircraft",
+    "CodeName": "AircraftRocketW",
+    "DepthCuttoffForSwimDamage": 200,
+    "Description": "The Tulka S2 excels at unleashing waves of destructive rockets onto armoured convoys. Like winged serpents rising from behind shoreline cliffs, Wyvern squadrons dive and let loose a dozen rockets in quick fashion, lending them an infamous reputation among enemies of the ASB.",
+    "DisplayName": "Tulka S2 Wyvern",
+    "DriverBombCooldownOverride": 0.5,
+    "DriverType": "EAirDriverType::Bomber",
+    "FactionVariant": "EFactionId::Wardens",
+    "FuelTank": "FacilityOil1",
+    "Health": 5750,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/AircraftRocketWIcon.0",
+    "MaxBombAmmoCount": 12,
+    "MaxDeviationAtStandardDropHeight": 0,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/AircraftRocketW/BPAircraftRocketW",
+    "RocketData": {
+      "LaunchSpeed": 2000,
+      "MaxHorizontalInaccuracyAngle": 20,
+      "MaxVerticalInaccuracyAngle": 20
+    },
+    "ShipDynamicData": {
+      "BallastBlowRate": 0,
+      "BallastFloodRate": 0,
+      "BeachedEngineForceMultiplier": 1,
+      "Cad": 40.4,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      "Cpd1": 1500,
+      "Cpd2": 3000,
+      "Csd1": 1500,
+      "Csd2": 3000,
+      "DivePlaneTurnRate": 45,
+      "DragReferenceSpeed": 8,
+      "Fp": 0.3,
+      "Fs": 0.3,
+      "FullyFloodedEngineForceMultiplier": 1,
+      "GammaMax": 5,
+      "MaxDivePlaneAngle": 35,
+      "MaxPropellerRPM": 1000,
+      "MaxRudderAngle": 15,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
+      "RudderDepth": 150,
+      "RudderLength": 200,
+      "RudderTurnRate": 90,
+      "SecondsToMaxRPM": 0,
+      "SlammingPower": 2,
+      "ThrustVectoringPercent": 1,
+      "VerticalThrustVectoringPercent": 0
+    },
+    "ShippableInfo": {
+      "Type": "EShippableType::Large",
+      "bAllowPackagingToCrate": true
+    },
+    "SquadLockDuration": 172800,
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockAircraftRocket",
+    "VehicleDynamicData": {
+      "AltResourceAmounts": {
+        "OtherResources": [
+          {
+            "CodeName": "FacilityMaterials4",
+            "Quantity": 85
+          },
+          {
+            "CodeName": "FacilityMaterials5",
+            "Quantity": 135
+          },
+          {
+            "CodeName": "FacilityMaterials6",
+            "Quantity": 30
+          },
+          {
+            "CodeName": "FacilityMaterials9",
+            "Quantity": 4
+          }
+        ],
+        "Resource": {
+          "CodeName": "FacilityMaterials2",
+          "Quantity": 25
+        }
+      },
+      "DefaultSurfaceMovementRate": 0.3,
+      "EngineForce": 25000,
+      "FuelCapacity": 100,
+      "FuelConsumptionPerSecond": 0.239,
+      "ItemHolderCapacity": 1,
+      "ItemSlotFilters": [
+        {
+          "CodeName": "MGAmmo",
+          "StackLimit": 5
+        }
+      ],
+      "MajorDamagePercent": 0.7,
+      "MassOverride": 3200,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 5750,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 150,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Wood",
+          "Quantity": 250
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 0.5,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 15,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 0,
+      "TankArmourMinPenetrationChance": 0,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "bCanBeRepairedByLargeShips": true,
+    "bIsArtilleryMode": true,
+    "bIsAutomaticFire": true,
+    "bIsCratable": true,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true,
+    "bIsUsableFromVehicle": true
+  },
+  {
     "ArmourType": "EArmourType::Tier1Aircraft",
     "BomberSeatIndex": 1,
     "ChassisName": "Scout Aircraft",
@@ -2478,6 +2691,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 1,
       "Cad": 40.4,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -2491,6 +2711,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 15,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 200,
       "RudderLength": 200,
       "RudderTurnRate": 90,
@@ -2606,6 +2829,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 1,
       "Cad": 40.4,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -2619,6 +2849,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 15,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 60,
       "RudderLength": 200,
       "RudderTurnRate": 90,
@@ -2751,7 +2984,6 @@
       "zh": "Tenta鱼雷"
     },
     "Encumbrance": 400,
-    "FactionVariant": "EFactionId::Wardens",
     "Icon": "War/Content/Textures/UI/ItemIcons/AircraftTorpedoAmmoIcon.0",
     "ItemCategory": "EItemCategory::HeavyAmmo",
     "ItemComponentClass": {
@@ -2793,6 +3025,109 @@
     "bIsCratable": false,
     "bIsHeavy": true,
     "bIsStockpilable": true
+  },
+  {
+    "ArmourType": "EArmourType::Tier1Aircraft",
+    "BombProjectileClass": "War/Content/Blueprints/ItemPickups/BPAirTorpedoProjectile.0",
+    "BomberSeatIndex": 0,
+    "ChassisName": "Torpedo Bomber Aircraft",
+    "ChassisNameLocales": {
+      "de": "Torpedobomber Flugzeug",
+      "en": "Torpedo Bomber Aircraft",
+      "fr": "Avion Bombardier Torpilleur",
+      "pt": "Aeronave Torpedeira",
+      "ru": "Торпедоносец",
+      "zh": "鱼雷轰炸机"
+    },
+    "CodeName": "AircraftTorpedoC",
+    "Description": "The Daimon eO-1 is a specialist bomber that excels at launching torpedoes at enemy naval forces in quick, deadly runs. While not the sturdiest aircraft, requiring backup in a dogfight, they've earned a reputation amongst sailors for the high-pitched keening of its engines as it dives towards its target.",
+    "DisplayName": "Daimon eO-1 “Siren”",
+    "DriverBombCooldownOverride": 8,
+    "DriverType": "EAirDriverType::Bomber",
+    "FactionVariant": "EFactionId::Colonials",
+    "FuelTank": {
+      "FuelCapacity": 200,
+      "FuelItemCodeName": "FacilityOil1"
+    },
+    "Health": 7000,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/AircraftTorpedoCIcon.0",
+    "MaxBombAmmoCount": 2,
+    "MaxDeviationAtStandardDropHeight": 3000,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/Aircraft/AircraftTorpedoC/BPAircraftTorpedoC",
+    "ShippableInfo": {
+      "Type": "EShippableType::Large",
+      "bAllowPackagingToCrate": true
+    },
+    "SquadLockDuration": 172800,
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockAircraftTorpedo",
+    "VehicleDynamicData": {
+      "AltResourceAmounts": {
+        "OtherResources": [
+          {
+            "CodeName": "FacilityMaterials4",
+            "Quantity": 85
+          },
+          {
+            "CodeName": "FacilityMaterials5",
+            "Quantity": 100
+          },
+          {
+            "CodeName": "FacilityMaterials6",
+            "Quantity": 55
+          },
+          {
+            "CodeName": "FacilityMaterials9",
+            "Quantity": 4
+          }
+        ],
+        "Resource": {
+          "CodeName": "FacilityMaterials2",
+          "Quantity": 40
+        }
+      },
+      "DefaultSurfaceMovementRate": 0.3,
+      "EngineForce": 25000,
+      "FuelCapacity": 200,
+      "FuelConsumptionPerSecond": 0.478,
+      "ItemHolderCapacity": 1,
+      "ItemSlotFilters": [
+        {
+          "CodeName": "MGAmmo",
+          "StackLimit": 6
+        }
+      ],
+      "MajorDamagePercent": 0.7,
+      "MassOverride": 7000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 7000,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 150,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Cloth",
+          "Quantity": 200
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 0.5,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 15,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 0,
+      "TankArmourMinPenetrationChance": 0,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "bIsCratable": true,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true,
+    "bIsUsableFromVehicle": true
   },
   {
     "ArmourType": "EArmourType::Tier1Aircraft",
@@ -2903,7 +3238,7 @@
       "bHasTierUpgrades": false
     },
     "bHasRetractableLandingGear": false,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -2944,6 +3279,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 1,
       "Cad": 40.4,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -2957,6 +3299,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 15,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 120,
       "RudderLength": 100,
       "RudderTurnRate": 90,
@@ -3049,7 +3394,7 @@
     ],
     "bAllowReloadAsDriver": true,
     "bCanBeRepairedByLargeShips": true,
-    "bIsCratable": false,
+    "bIsCratable": true,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true,
     "bIsUsableFromVehicle": true
@@ -5126,6 +5471,104 @@
     "VehicleProfileType": "EVehicleProfileType::WheeledArmoured",
     "bIsCratable": true,
     "bIsReserveStockpiled": true,
+    "bIsStockpilable": true
+  },
+  {
+    "ChassisName": "Colonial Armoured Medic Uniform",
+    "CodeName": "ArmourMedicUniformC",
+    "Description": "This heavy plate apron gives extra protection to high-ranking medics deployed to the front line or in high-stakes operations. While they may be highly skilled in the art of saving lives, a Medicus is equally capable of snuffing them out.",
+    "DisplayName": "Medicus Apron",
+    "Encumbrance": 180,
+    "EquipmentSlot": "EEquipmentSlot::Body",
+    "EquippedEncumbrance": 180,
+    "FactionVariant": "EFactionId::Colonials",
+    "Icon": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourMedicUniformCIcon.0",
+    "ItemCategory": "EItemCategory::Uniforms",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 150
+        }
+      ],
+      "CrateProductionTime": 90,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 5,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 5
+    },
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": false
+    },
+    "ItemProfileType": "EItemProfileType::Uniform",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/Uniforms/BPArmourMedicUniformCPickup",
+    "ParentBlueprint": "War/Content/Blueprints/ItemPickups/Uniforms/BPUniformPickup.0",
+    "ProductionCategories": {
+      "Factory": "EFactoryQueueType::Uniforms",
+      "MassProductionFactory": "EFactoryQueueType::Uniforms"
+    },
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeArmourIcon.0",
+    "TechID": "ETechID::UnlockArmourMedicUniform",
+    "UniformType": "EUniformType::ArmourMedicC",
+    "bIsCratable": true,
+    "bIsStockpilable": true
+  },
+  {
+    "ChassisName": "Warden Armoured Medic Uniform",
+    "CodeName": "ArmourMedicUniformW",
+    "Description": "Physicians assigned to decorated brigades are often highly valued and well-respected. Easily identified by their polished plate armour and distinct face coverings, in some parts of Caoiva, these men and women are treated as high-ranking officials.",
+    "DisplayName": "Physic’s Cuirass",
+    "Encumbrance": 180,
+    "EquipmentSlot": "EEquipmentSlot::Body",
+    "EquippedEncumbrance": 180,
+    "FactionVariant": "EFactionId::Wardens",
+    "Icon": "War/Content/Textures/UI/ItemIcons/Uniforms/ArmourMedicUniformWIcon.0",
+    "ItemCategory": "EItemCategory::Uniforms",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 150
+        }
+      ],
+      "CrateProductionTime": 90,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 5,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 5
+    },
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": false
+    },
+    "ItemProfileType": "EItemProfileType::Uniform",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/Uniforms/BPArmourMedicUniformWPickup",
+    "ParentBlueprint": "War/Content/Blueprints/ItemPickups/Uniforms/BPUniformPickup.0",
+    "ProductionCategories": {
+      "Factory": "EFactoryQueueType::Uniforms",
+      "MassProductionFactory": "EFactoryQueueType::Uniforms"
+    },
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeArmourIcon.0",
+    "TechID": "ETechID::UnlockArmourMedicUniform",
+    "UniformType": "EUniformType::ArmourMedicW",
+    "bIsCratable": true,
     "bIsStockpilable": true
   },
   {
@@ -7222,6 +7665,83 @@
     "AmmoDynamicData": {
       "AccuracyRadius": 0,
       "AddedBurning": 0,
+      "AddedHeat": 3,
+      "BreachingModifier": 1,
+      "Damage": 100,
+      "DamageFalloff": 200,
+      "DamageInnerRadius": 0,
+      "DamageType": {
+        "DescriptionDetails": "Deals damage to vehicle armour\nCauses damage over time to vehicle armour and infantry",
+        "DisplayName": "Anti-Tank Explosive",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPAntiTankExplosiveATRocketDamageType.0",
+        "Type": "EDamageType::AntiTankExplosive",
+        "VehicleSubsystemDisableMultipliers": 0,
+        "bApplyTankArmourAngleRangeBonuses": false,
+        "bApplyTankArmourMechanics": true,
+        "bCanWoundCharacter": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 400,
+      "Suppression": 20
+    },
+    "ChassisName": "White Ash RPG Ammo",
+    "CodeName": "ATRocketAmmo",
+    "Description": "A blazing, armour-shredding White Ash payload featuring a carefully designed frame that mitigates the potential for premature detonation.",
+    "DisplayName": "White Arrow",
+    "Encumbrance": 50,
+    "ExplosionClass": "War/Content/Blueprints/Items/ATRocketExplosion.0",
+    "FactionVariant": "EFactionId::Wardens",
+    "GrenadeDynamicData": {
+      "ArmourDamageModifier": 2,
+      "GrenadeFuseTimer": 4,
+      "GrenadeRangeLimit": 1300,
+      "MaxTossSpeed": 1200,
+      "MinTossSpeed": 400
+    },
+    "Icon": "War/Content/Textures/UI/ItemIcons/ATRocketAmmo_Single_Icon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 60
+        },
+        {
+          "ItemCodeName": "Explosive",
+          "Quantity": 15
+        }
+      ],
+      "CrateProductionTime": 55,
+      "CrateRetrieveTime": 20,
+      "QuantityPerCrate": 15,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 6
+    },
+    "ItemFlagsMask": 17,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": true
+    },
+    "ItemProfileType": "EItemProfileType::HeavyAmmo",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPATRocketAmmoPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+    "bIsCratable": true,
+    "bIsStockpilable": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
       "AddedHeat": 0,
       "BreachingModifier": 1,
       "Damage": 550,
@@ -8054,6 +8574,141 @@
       "AddedBurning": 0,
       "AddedHeat": 0,
       "BreachingModifier": 1,
+      "Damage": 1000,
+      "DamageFalloff": 1,
+      "DamageInnerRadius": 200,
+      "DamageType": {
+        "DescriptionDetails": "High chance of disabling Track, Fuel, and Turret Tank subsystems\nHigh chance to penetrate armoured vehicles",
+        "DisplayName": "Armour Piercing",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeAPIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPArmourPiercingATRPGShortCDamageType.0",
+        "TankArmourEffectType": "ETankArmourEffectType::Large",
+        "TankArmourPenetrationFactor": 2,
+        "Type": "EDamageType::ArmourPiercing",
+        "VehicleSubsystemDisableMultipliers": 1.5,
+        "bApplyTankArmourMechanics": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 400,
+      "Suppression": 20
+    },
+    "ChassisName": "Anti-Tank RPG",
+    "ChassisNameLocales": {
+      "de": "Panzerabwehr-RPG",
+      "en": "Anti-Tank RPG",
+      "fr": "Lanceur de RPG Antichar",
+      "pt": "RPG Antitanque",
+      "ru": "Противотанковый РПГ",
+      "zh": "反坦克火箭筒"
+    },
+    "CodeName": "ATRPGShortC",
+    "Description": "Rarely witnessed on the battlefield, when its payload hits, like a gift from the gods, it shreds enemy armour in a brilliant explosion. A radio transcript from the first crew to test-fire the Bolt of Zeus expressed awe at the sight of its raw destructive power. That transcript ends abruptly.",
+    "DisplayName": "Bolt of Zeus",
+    "Encumbrance": 200,
+    "EquipmentSlot": "EEquipmentSlot::Primary",
+    "FactionVariant": "EFactionId::Colonials",
+    "Icon": "War/Content/Textures/UI/ItemIcons/ATRPGShortCIcon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemComponentClass": {
+      "FallbackAngle": 50,
+      "ObjectPath": "War/Content/Blueprints/Items/BPATRPGShortCItemComponent.0",
+      "ParentBlueprint": "War/Content/Blueprints/Items/BPATRPGCItemComponent.0",
+      "ProjectileClass": {
+        "AutoDetonateTime": 1.25,
+        "CollisionComp": "SphereComp",
+        "ExplosionTemplate": "War/Content/Blueprints/Items/ATRPGShortCExplosion.0",
+        "ExplosiveCodeName": "ATRPGShortCAmmo",
+        "MovementComp": "ProjectileComp",
+        "ParentBlueprint": "War/Content/Blueprints/Items/BPATRPGCProjectile.0",
+        "PenetrationBonusMaxRange": 1500,
+        "ProjectileDeathDelay": 8,
+        "bImpactsWater": true
+      },
+      "ProjectileClasses": [
+        "War/Content/Blueprints/Items/BPATRPGShortCProjectile.0"
+      ],
+      "SuggestedVelocitySpeed": 1500,
+      "bIsSingleUse": true
+    },
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 85
+        },
+        {
+          "ItemCodeName": "Explosive",
+          "Quantity": 70
+        }
+      ],
+      "CrateProductionTime": 75,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 5,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 8
+    },
+    "ItemFlagsMask": 33,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": false
+    },
+    "ItemProfileType": "EItemProfileType::HandheldWeapon",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPATRPGShortCPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeAPIcon.0",
+    "TechID": "ETechID::UnlockATRPGShort",
+    "WeaponDynamicData": {
+      "AddedBurningMultiplier": 0,
+      "Agility": 0,
+      "ArmourDamageModifier": 1,
+      "ArtilleryAccuracyMaxDist": 0,
+      "ArtilleryAccuracyMinDist": 0,
+      "BaselineApexHalfAngle": 0,
+      "BreachingModifier": 1,
+      "CoverProvided": 0,
+      "DamageMultiplier": 1,
+      "MaxAmmo": 1,
+      "MaxApexHalfAngle": 0,
+      "MaxVehicleDeviationAngle": 0,
+      "MaximumRange": 1200,
+      "MaximumReachability": 0,
+      "MinShoulderingDuration": 0,
+      "MovementData": {
+        "Stances": {
+          "TurnRateScale": 0.55,
+          "WalkingSpeedScale": 0.8
+        }
+      },
+      "ShoulderingDuration": 1,
+      "StabilityCostPerShot": 0,
+      "StabilityFloorFromMovement": 0,
+      "StabilityGainRate": 0,
+      "StabilityGainRateFromCover": 1,
+      "StaggerModifier": 1,
+      "SuppressionMultiplier": 1,
+      "TargetStabilityReductionPerShot": 0,
+      "TrackDisableChanceMultiplierOverride": 0,
+      "UIHalfAngleBias": 0,
+      "UIHalfAngleMultiplier": 1
+    },
+    "bCanBePrototyped": false,
+    "bIsCratable": true,
+    "bIsStockpilable": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
+      "AddedHeat": 0,
+      "BreachingModifier": 1,
       "Damage": 675,
       "DamageFalloff": 0,
       "DamageInnerRadius": 0,
@@ -8164,6 +8819,150 @@
     "bIsLarge": true,
     "bIsStockpilable": true,
     "bSupportsVehicleMounts": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
+      "AddedHeat": 3,
+      "BreachingModifier": 1,
+      "Damage": 100,
+      "DamageFalloff": 200,
+      "DamageInnerRadius": 0,
+      "DamageType": {
+        "DescriptionDetails": "Deals damage to vehicle armour\nCauses damage over time to vehicle armour and infantry",
+        "DisplayName": "Anti-Tank Explosive",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPAntiTankExplosiveATRocketDamageType.0",
+        "Type": "EDamageType::AntiTankExplosive",
+        "VehicleSubsystemDisableMultipliers": 0,
+        "bApplyTankArmourAngleRangeBonuses": false,
+        "bApplyTankArmourMechanics": true,
+        "bCanWoundCharacter": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 400,
+      "Suppression": 20
+    },
+    "ChassisName": "Anti-Tank RPG",
+    "ChassisNameLocales": {
+      "de": "Panzerabwehr-RPG",
+      "en": "Anti-Tank RPG",
+      "fr": "Lanceur de RPG Antichar",
+      "pt": "RPG Antitanque",
+      "ru": "Противотанковый РПГ",
+      "zh": "反坦克火箭筒"
+    },
+    "CodeName": "ATRPGUtilityW",
+    "Description": "A quick-firing Propelled Ash Canister (or P-A-C) launcher. Dubbed the “Bastard,” this dangerous prototype fires three independently propelled White Ash grenades to melt enemy armour. It earned its name for all the bones burned to ash while developing White Ash canisters sturdy enough to be fired without exploding.",
+    "DisplayName": "The P-A-C \"Bastard\" Burst Launcher",
+    "Encumbrance": 165,
+    "EquipmentSlot": "EEquipmentSlot::Primary",
+    "FactionVariant": "EFactionId::Wardens",
+    "Icon": "War/Content/Textures/UI/ItemIcons/ATRPGUtilityWIcon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemComponentClass": {
+      "ActivityStateInfos": 2.5,
+      "BarrelSpools": [
+        "S_Back0",
+        "S_Back1",
+        "S_Back2"
+      ],
+      "FiringPeriod": 0.9,
+      "MultiAmmo": [
+        "ATRocketAmmo"
+      ],
+      "ObjectPath": "War/Content/Blueprints/Items/BPATRPGUtilityWItemComponent.0",
+      "ParentBlueprint": "War/Content/Blueprints/Items/BPATRPGCItemComponent.0",
+      "ProjectileClass": {
+        "AutoDetonateTime": 1,
+        "CollisionComp": "SphereComp",
+        "ExplosionTemplate": "War/Content/Blueprints/Items/ATRocketExplosion.0",
+        "ExplosiveCodeName": "ATRocketAmmo",
+        "MovementComp": "ProjectileComp",
+        "ProjectileDeathDelay": 8,
+        "bImpactsWater": true,
+        "bSpawnExplosionOnServer": true
+      },
+      "ProjectileClasses": [
+        "War/Content/Blueprints/Items/BPATRocketProjectile.0"
+      ],
+      "SpoolingDuration": 1.3,
+      "bIsAutomaticFire": true,
+      "bShouldSpool": true
+    },
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 100
+        },
+        {
+          "ItemCodeName": "Wood",
+          "Quantity": 25
+        }
+      ],
+      "CrateProductionTime": 50,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 5,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 10
+    },
+    "ItemFlagsMask": 33,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": false
+    },
+    "ItemProfileType": "EItemProfileType::HandheldWeapon",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPATRPGUtilityWPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+    "TechID": "ETechID::UnlockATRPGUtility",
+    "WeaponDynamicData": {
+      "AddedBurningMultiplier": 0,
+      "Agility": 0,
+      "ArmourDamageModifier": 1,
+      "ArtilleryAccuracyMaxDist": 0,
+      "ArtilleryAccuracyMinDist": 0,
+      "BaselineApexHalfAngle": 0,
+      "BreachingModifier": 1,
+      "CoverProvided": 0,
+      "DamageMultiplier": 1,
+      "MaxAmmo": 3,
+      "MaxApexHalfAngle": 0,
+      "MaxVehicleDeviationAngle": 0,
+      "MaximumRange": 3500,
+      "MaximumReachability": 0,
+      "MinShoulderingDuration": 0,
+      "MovementData": {
+        "Stances": {
+          "TurnRateScale": 0.55,
+          "WalkingSpeedScale": 0.7
+        }
+      },
+      "ShoulderingDuration": 2,
+      "StabilityCostPerShot": 0,
+      "StabilityFloorFromMovement": 0,
+      "StabilityGainRate": 0,
+      "StabilityGainRateFromCover": 1,
+      "StaggerModifier": 1,
+      "SuppressionMultiplier": 1,
+      "TargetStabilityReductionPerShot": 0,
+      "TrackDisableChanceMultiplierOverride": 0,
+      "UIHalfAngleBias": 0,
+      "UIHalfAngleMultiplier": 1
+    },
+    "bCanBePrototyped": false,
+    "bIsCratable": true,
+    "bIsStockpilable": true
   },
   {
     "AmmoDynamicData": {
@@ -8706,6 +9505,81 @@
     "bAllowItemDrop": true,
     "bCanUseStructures": true,
     "bIsCratable": true,
+    "bIsStockpilable": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
+      "AddedHeat": 0,
+      "BreachingModifier": 1,
+      "Damage": 800,
+      "DamageFalloff": 1,
+      "DamageInnerRadius": 900,
+      "DamageType": {
+        "DisplayName": "Shrapnel",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeSHIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPShrapnelDamageType.0",
+        "Type": "EDamageType::Shrapnel",
+        "VehicleSubsystemDisableMultipliers": 0,
+        "bAlwaysAppliesBleeding": true,
+        "bCanWoundCharacter": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 1200,
+      "Suppression": 200
+    },
+    "ChassisName": "Anti-Air Rockets",
+    "CodeName": "BattleTankAAAmmo",
+    "Description": "Surface-to-air rockets designed for rapid firing. Due to an erratic flight path, Ogre Rockets are suitable for covering large areas rather than precision strikes.",
+    "DisplayName": "921 Ogre Rocket",
+    "Encumbrance": 300,
+    "EquipmentSlot": "EEquipmentSlot::Large",
+    "ExplosionClass": "War/Content/Blueprints/Items/BPAntiAircraftExplosion.0",
+    "Icon": "War/Content/Textures/UI/ItemIcons/AARocketAmmoIcon.0",
+    "ItemCategory": "EItemCategory::HeavyAmmo",
+    "ItemComponentClass": {
+      "ActivityStateInfos": {
+        "Duration": 0.5
+      },
+      "ObjectPath": "War/Content/Blueprints/Vehicles/BattleTanks/BattleTankAAC/BPBattleTankAARocketAmmo.0"
+    },
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 200
+        },
+        {
+          "ItemCodeName": "Wood",
+          "Quantity": 80
+        }
+      ],
+      "CrateProductionTime": 200,
+      "CrateRetrieveTime": 40,
+      "QuantityPerCrate": 20,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 10
+    },
+    "ItemFlagsMask": 17,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": true
+    },
+    "ItemProfileType": "EItemProfileType::HeavyAmmo",
+    "ObjectPath": "War/Content/Blueprints/Vehicles/BattleTanks/BattleTankAAC/BPBattleTankAAAmmoPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeSHIcon.0",
+    "bIsCratable": true,
+    "bIsLarge": true,
     "bIsStockpilable": true
   },
   {
@@ -10432,14 +11306,6 @@
       "DamageInnerRadius": 225,
       "DamageType": {
         "DescriptionDetails": "Always has a chance to breach bunkers",
-        "DescriptionDetailsLocales": {
-          "de": "Hat immer eine Chance Bunker zu brechen",
-          "en": "Always has a chance to breach bunkers",
-          "fr": "A toujours une chance de causer une brèche dans les bunkers",
-          "pt": "Sempre tem uma chance de desabar bunkers",
-          "ru": "Всегда имеет шанс проломить бункеры",
-          "zh": "总是有一定概率使地堡崩塌"
-        },
         "DisplayName": "Demolition",
         "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeLRAIcon.0",
         "ObjectPath": "War/Content/Blueprints/DamageTypes/BPDemolitionBreachingFalloffDamageType.0",
@@ -10563,14 +11429,6 @@
       "Suppression": 0
     },
     "ChassisName": "Depth Charge",
-    "ChassisNameLocales": {
-      "de": "Wasserbombe",
-      "en": "Depth Charge",
-      "fr": "Grenade Sous-Marine",
-      "pt": "Carga de profundidade",
-      "ru": "Глубинный заряд",
-      "zh": "深水炸弹"
-    },
     "CodeName": "DepthChargeAmmo",
     "Description": "An explosive charge that detonates at a target depth. This anti-submarine ordnance is fired from the deck of naval vessels using specialized launchers.",
     "DescriptionLocales": {
@@ -10800,6 +11658,7 @@
     },
     "FactionVariant": "EFactionId::Wardens",
     "FuelTank": 325,
+    "Health": 2200,
     "Icon": "War/Content/Textures/UI/VehicleIcons/DestroyerTankWVehicleIcon.0",
     "ObjectPath": "War/Content/Blueprints/Vehicles/DestroyerTank/BPDestroyerTankW",
     "ParentBlueprint": "War/Content/Blueprints/Vehicles/DestroyerTank/BPDestroyerTankBaseW.0",
@@ -10812,9 +11671,9 @@
     "VehicleBuildType": "EVehicleBuildType::VehicleFactory",
     "VehicleDynamicData": {
       "DefaultSurfaceMovementRate": 1,
-      "EngineForce": 24000,
-      "FuelCapacity": 325,
-      "FuelConsumptionPerSecond": 0.2625,
+      "EngineForce": 16000,
+      "FuelCapacity": 350,
+      "FuelConsumptionPerSecond": 0.35,
       "ItemHolderCapacity": 1,
       "MajorDamagePercent": 0.85,
       "MassOverride": 12000,
@@ -10831,7 +11690,7 @@
         }
       },
       "ResourcesPerBuildCycle": 1,
-      "ReverseSpeedModifier": 1,
+      "ReverseSpeedModifier": 0.65,
       "RotationRate": 0.12,
       "RotationSpeedCuttoff": 0,
       "SpeedSqrThreshold": 200,
@@ -10850,27 +11709,27 @@
       "bHasTierUpgrades": true
     },
     "VehicleMovementProfileData": {
-      "AirResistance": 240,
-      "BrakeForce": 30000,
+      "AirResistance": 90,
+      "BrakeForce": 35000,
       "CenterOfGravityHeight": 0.2,
       "DamageToMuddyness": 0.002,
       "EncumbrancePerMuddyness": 0,
-      "ExtinguishingDamageMultiplier": 1.3,
+      "ExtinguishingDamageMultiplier": 1.1,
       "HandbrakeForce": 20000,
-      "LowGearCutoff": 0.6,
-      "LowSpeedEngineForceMultiplier": 2,
-      "Mass": 15000,
-      "MassPerMuddyness": 10000,
+      "LowGearCutoff": 0.5,
+      "LowSpeedEngineForceMultiplier": 3,
+      "Mass": 10000,
+      "MassPerMuddyness": 12000,
       "MaxEncumbranceMassOverride": 0,
       "MuddynessDecayPerDistance": 9e-6,
       "MuddynessDecayPerDistanceInWater": 0.0005,
-      "RollingResistance": 5150,
+      "RollingResistance": 2400,
       "TowingResistance": 0,
       "bCanRotateInPlace": false,
       "bSupportsManualLowGear": false,
       "bUsesDifferentialSteering": true
     },
-    "VehicleMovementProfileType": "EVehicleMovementProfileType::BattleTank",
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::FulltrackMediumTanks",
     "VehicleProfileData": {
       "DamageDrivingOverIce": 100,
       "DamageDrivingOverStructures": 800,
@@ -10939,7 +11798,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,
@@ -11068,7 +11927,7 @@
     "Health": 1250,
     "Icon": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftCIcon.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
+    "MapIntelligenceType": "EMapIntelligenceType::EmplacedAA",
     "MaxHealth": 1250,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedAAC",
     "ProductionCategories": {
@@ -11119,7 +11978,7 @@
   {
     "BuildCategory": "EBuildCategory::Shippables",
     "BuildLocationType": "EBuildLocationType::ConstructionYard",
-    "ChassisName": "Emplaced Anti-Aircraft Cannon",
+    "ChassisName": "Emplaced Anti-Air Cannon",
     "ClaimStatus": true,
     "CodeName": "EmplacedAAW",
     "Description": "A late entry into the Leary arsenal, the AA-70 Bolas was a direct response to a sudden uptick in Colonial aerial aggression. This emplaced cannon excels equally at both slowing and bringing down enemy aircraft.",
@@ -11129,7 +11988,7 @@
     "Health": 1250,
     "Icon": "War/Content/Textures/UI/VehicleIcons/EmplacedAircraftWIcon.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
+    "MapIntelligenceType": "EMapIntelligenceType::EmplacedAA",
     "MaxHealth": 1250,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedAAW",
     "ProductionCategories": {
@@ -11422,7 +12281,6 @@
     "Health": 1000,
     "Icon": "War/Content/Textures/UI/StructureIcons/HeavyArtilleryCIcon.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
     "MaxHealth": 1000,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedHeavyArtilleryC",
     "ProceduralUseVolumeFactor": 1,
@@ -11487,7 +12345,6 @@
     "Health": 1250,
     "Icon": "War/Content/Textures/UI/StructureIcons/HeavyArtilleryW.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
     "MaxHealth": 1250,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedHeavyArtilleryW",
     "ProceduralUseVolumeFactor": 1,
@@ -11749,7 +12606,6 @@
     "Health": 750,
     "Icon": "War/Content/Textures/UI/StructureIcons/EmplacedHowitzerIcon.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
     "MaxHealth": 750,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedLightArtilleryW",
     "ProceduralUseVolumeFactor": 1,
@@ -11814,7 +12670,6 @@
     "Health": 750,
     "Icon": "War/Content/Textures/UI/StructureIcons/EmplacedMultiCStructureIcon.0",
     "IsVaultable": false,
-    "MapIntelligenceType": "EMapIntelligenceType::Howitzer",
     "MaxHealth": 750,
     "ObjectPath": "War/Content/Blueprints/Structures/Emplacements/BPEmplacedMultiC",
     "ProceduralUseVolumeFactor": 1,
@@ -13299,7 +14154,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,
@@ -13373,7 +14228,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,
@@ -15678,6 +16533,117 @@
     "bIsStockpilable": true
   },
   {
+    "ArmourType": "EArmourType::LightVehicle",
+    "ChassisName": "Flatbed Concrete Truck",
+    "CodeName": "FlatbedTruckConcrete",
+    "ConcreteSubmissionDelay": 1,
+    "DepthCuttoffForSwimDamage": 265,
+    "Description": "This modified Packmule features a concrete mixer that allows for easier transport and pouring of concrete anywhere on the battlefield.",
+    "DisplayName": "BMS - Stone Camel",
+    "EncumbranceManager": {
+      "EncumbranceModifiers": {
+        "BaselineEnc": 397,
+        "MaxEnc": 1200,
+        "MaxEncEngineForceModifier": 0.85,
+        "ZeroEncMoveSpeedMod": 1
+      },
+      "bEnableItemEncumbrance": true
+    },
+    "FuelTank": 150,
+    "Health": 1125,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/FlatbedTruckConcreteItemIcon.0",
+    "ObjectPath": "War/Content/Blueprints/Vehicles/LogisticsVehicles/BPFlatbedTruckConcrete",
+    "OverlapHalfExtents": {
+      "X": 500,
+      "Y": 200,
+      "Z": 300
+    },
+    "ShippableInfo": "EShippableType::Normal",
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockFlatbedTruckConcrete",
+    "VehicleBuildType": "EVehicleBuildType::VehicleFacility",
+    "VehicleDynamicData": {
+      "AltResourceAmounts": {
+        "Resource": {
+          "CodeName": "FacilityMaterials1",
+          "Quantity": 10
+        }
+      },
+      "DefaultSurfaceMovementRate": 0.5,
+      "EngineForce": 15500,
+      "FuelCapacity": 150,
+      "FuelConsumptionPerSecond": 0.05,
+      "ItemHolderCapacity": 1,
+      "MajorDamagePercent": 0.7,
+      "MassOverride": 6000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 1125,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.2,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 100,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Cloth",
+          "Quantity": 100
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 0.7,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 0,
+      "SpeedSqrThreshold": 400,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 0,
+      "TankArmourMinPenetrationChance": 0,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 70,
+      "BrakeForce": 20000,
+      "CenterOfGravityHeight": 1.4,
+      "DamageToMuddyness": 0.002,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 20000,
+      "LowGearCutoff": 0.4,
+      "LowSpeedEngineForceMultiplier": 3,
+      "Mass": 3000,
+      "MassPerMuddyness": 0,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 9e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 900,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::Halftrack",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 60,
+      "DamageDrivingOverStructures": 10,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 45,
+      "RamDamageDealtFlags": 5,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": false,
+      "bCanTriggerWaterMine": false,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": true,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::WheeledTransport",
+    "bCanUseStructures": true,
+    "bIsCratable": false,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true
+  },
+  {
     "ArmourType": "EArmourType::Tier2Structure",
     "BuildCategory": "EBuildCategory::Shippables",
     "BuildSteps": [
@@ -16383,6 +17349,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -16396,6 +17369,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 600,
       "RudderLength": 600,
       "RudderTurnRate": 75,
@@ -16512,6 +17488,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -16525,6 +17508,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 45,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 250,
       "RudderLength": 250,
       "RudderTurnRate": 75,
@@ -17538,6 +18524,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -17551,6 +18544,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 200,
       "RudderLength": 200,
       "RudderTurnRate": 75,
@@ -17682,6 +18678,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 1500,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 6000,
       "Csd1": 1500,
@@ -17695,6 +18698,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 150,
       "RudderLength": 150,
       "RudderTurnRate": 75,
@@ -17825,6 +18831,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -17838,6 +18851,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 225,
       "RudderLength": 225,
       "RudderTurnRate": 75,
@@ -17963,6 +18979,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -17976,6 +18999,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 125,
       "RudderLength": 125,
       "RudderTurnRate": 75,
@@ -21413,15 +22439,7 @@
   },
   {
     "ArmourType": "EArmourType::Tier1Ship",
-    "ChassisName": "Infantry Boat",
-    "ChassisNameLocales": {
-      "de": "Infanterieboot",
-      "en": "Infantry Boat",
-      "fr": "Navire d'Infanterie",
-      "pt": "Barco Antiaéreo (Infantry Boat)",
-      "ru": "Пехотный катер",
-      "zh": "机枪炮艇"
-    },
+    "ChassisName": "Light Boat",
     "CodeName": "LightBoatInfantryC",
     "Description": "The “Sombre” is an escort gunship that excels at deterring air-to-naval aggression. Fitted with paired machine gun turrets and boasting a heavier frame than most vessels of comparable size, this Kraunian-made K81e emerges at a moment’s notice to defend its charge.",
     "DescriptionLocales": {
@@ -21448,6 +22466,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 500,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -21461,6 +22486,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 27.5,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 200,
       "RudderLength": 150,
       "RudderTurnRate": 75,
@@ -21549,15 +22577,7 @@
   },
   {
     "ArmourType": "EArmourType::Tier1Ship",
-    "ChassisName": "Infantry Boat",
-    "ChassisNameLocales": {
-      "de": "Infanterieboot",
-      "en": "Infantry Boat",
-      "fr": "Navire d'Infanterie",
-      "pt": "Barco Antiaéreo (Infantry Boat)",
-      "ru": "Пехотный катер",
-      "zh": "机枪炮艇"
-    },
+    "ChassisName": "Light Boat",
     "CodeName": "LightBoatInfantryW",
     "Description": "This naval escort ship excels at sea-to-air engagements, providing friendly naval vessels with critical protection from enemy aircraft. The 68-series remains one of Patrick Ronan’s favourite designs. Having been commissioned by the Watchers to aid in coastal investigations, this modification—given the designation A-4—has since eclipsed its forebear’s ubiquity.",
     "DescriptionLocales": {
@@ -21574,6 +22594,7 @@
     },
     "FactionVariant": "EFactionId::Wardens",
     "FuelTank": 200,
+    "Health": 1750,
     "Icon": "War/Content/Textures/UI/VehicleIcons/LightBoatInfantryWVehicleIcon.0",
     "ObjectPath": "War/Content/Blueprints/Vehicles/LightBoats/LightBoatInfantryW/BPLightBoatInfantryW",
     "ProductionCategories": {
@@ -21584,6 +22605,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -21597,6 +22625,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 500,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 225,
       "RudderLength": 225,
       "RudderTurnRate": 75,
@@ -21625,6 +22656,266 @@
         "Resource": {
           "CodeName": "Cloth",
           "Quantity": 125
+        }
+      },
+      "ResourcesPerBuildCycle": 2,
+      "ReverseSpeedModifier": 1,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 0,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 7500,
+      "TankArmourMinPenetrationChance": 0.3,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 70,
+      "BrakeForce": 26000,
+      "CenterOfGravityHeight": 1.4,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 20000,
+      "LowGearCutoff": 0.45,
+      "LowSpeedEngineForceMultiplier": 1.5,
+      "Mass": 7500,
+      "MassPerMuddyness": 2000,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 260,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::Truck",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 0,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 0,
+      "RamDamageDealtFlags": 37,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": true,
+      "bCanTriggerWaterMine": true,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": false,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::CombatShip",
+    "bAllowItemDrop": true,
+    "bCanUseStructures": true,
+    "bIsCratable": true,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true
+  },
+  {
+    "ArmourType": "EArmourType::Tier1Ship",
+    "ChassisName": "Light Boat",
+    "CodeName": "LightBoatSonarC",
+    "Description": "A sub-killer, Type Fs are equipped with a sonar array for patrolling shallows. Capable of launching depth charges to combat advancing submarines, but not equipped for ship-to-ship combat.",
+    "DisplayName": "Type F - “Abyss Trawler”",
+    "FactionVariant": "EFactionId::Colonials",
+    "FuelTank": 200,
+    "Health": 1950,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/LightBoatSonarCIcon.0",
+    "ObjectPath": "War/Content/Blueprints/Vehicles/LightBoats/LightBoatSonarC/BPLightBoatSonarC",
+    "ProductionCategories": {
+      "MassProductionFactory": "EFactoryQueueType::Vehicles"
+    },
+    "ShipDynamicData": {
+      "BallastBlowRate": 0,
+      "BallastFloodRate": 0,
+      "BeachedEngineForceMultiplier": 5,
+      "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 30,
+          "Y": 0,
+          "Z": -25
+        }
+      },
+      "Cpd1": 1500,
+      "Cpd2": 3000,
+      "Csd1": 1500,
+      "Csd2": 3000,
+      "DivePlaneTurnRate": 45,
+      "DragReferenceSpeed": 5,
+      "Fp": 0.3,
+      "Fs": 0.3,
+      "FullyFloodedEngineForceMultiplier": 1,
+      "GammaMax": 5,
+      "MaxDivePlaneAngle": 35,
+      "MaxPropellerRPM": 500,
+      "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 800,
+      "PostProcessCapsuleRadius": 160,
+      "PostProcessCapsuleZOffset": 0,
+      "PostProcessMaterial": "War/Content/Blueprints/Vehicles/LargeShips/SubmarineW/SubmarinePostProcess.0",
+      "RudderDepth": 250,
+      "RudderLength": 250,
+      "RudderTurnRate": 75,
+      "SecondsToMaxRPM": 1,
+      "SlammingPower": 2,
+      "ThrustVectoringPercent": 0.4,
+      "VerticalThrustVectoringPercent": 0
+    },
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockLightBoatSonar",
+    "VehicleBuildType": "EVehicleBuildType::Shipyard",
+    "VehicleDynamicData": {
+      "DefaultSurfaceMovementRate": 0.7,
+      "EngineForce": 0,
+      "FuelCapacity": 200,
+      "FuelConsumptionPerSecond": 0.075,
+      "ItemHolderCapacity": 2,
+      "MajorDamagePercent": 0.85,
+      "MassOverride": 60000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 1950,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.7,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 150,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Cloth",
+          "Quantity": 150
+        }
+      },
+      "ResourcesPerBuildCycle": 2,
+      "ReverseSpeedModifier": 1,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 0,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 7500,
+      "TankArmourMinPenetrationChance": 0.3,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 70,
+      "BrakeForce": 26000,
+      "CenterOfGravityHeight": 1.4,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 20000,
+      "LowGearCutoff": 0.45,
+      "LowSpeedEngineForceMultiplier": 1.5,
+      "Mass": 7500,
+      "MassPerMuddyness": 2000,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 260,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::Truck",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 0,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 0,
+      "RamDamageDealtFlags": 37,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": true,
+      "bCanTriggerWaterMine": true,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": false,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::CombatShip",
+    "bAllowItemDrop": true,
+    "bCanUseStructures": true,
+    "bIsCratable": true,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true
+  },
+  {
+    "ArmourType": "EArmourType::Tier1Ship",
+    "ChassisName": "Light Boat",
+    "CodeName": "LightBoatSonarW",
+    "Description": "Reefwards are specialist patrol boats sporting a sonar array to scan for encroaching enemy submersibles and a launcher to deploy depth charges against them. While not fitted for ship-to-ship combat, local gunship crews are often eager to provide cover when a reefward gets deployed.",
+    "DisplayName": "Rinnspeir Reefward Patrol Boat",
+    "FactionVariant": "EFactionId::Wardens",
+    "FuelTank": 200,
+    "Health": 1750,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/LightBoatSonarWIcon.0",
+    "ObjectPath": "War/Content/Blueprints/Vehicles/LightBoats/LightBoatSonarW/BPLightBoatSonarW",
+    "ProductionCategories": {
+      "MassProductionFactory": "EFactoryQueueType::Vehicles"
+    },
+    "ShipDynamicData": {
+      "BallastBlowRate": 0,
+      "BallastFloodRate": 0,
+      "BeachedEngineForceMultiplier": 5,
+      "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": -20,
+          "Y": 0,
+          "Z": 0
+        }
+      },
+      "Cpd1": 1500,
+      "Cpd2": 3000,
+      "Csd1": 1500,
+      "Csd2": 3000,
+      "DivePlaneTurnRate": 45,
+      "DragReferenceSpeed": 5,
+      "Fp": 0.3,
+      "Fs": 0.3,
+      "FullyFloodedEngineForceMultiplier": 1,
+      "GammaMax": 5,
+      "MaxDivePlaneAngle": 35,
+      "MaxPropellerRPM": 500,
+      "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 800,
+      "PostProcessCapsuleRadius": 160,
+      "PostProcessCapsuleZOffset": 0,
+      "PostProcessMaterial": "War/Content/Blueprints/Vehicles/LargeShips/SubmarineW/SubmarinePostProcess.0",
+      "RudderDepth": 200,
+      "RudderLength": 200,
+      "RudderTurnRate": 75,
+      "SecondsToMaxRPM": 1,
+      "SlammingPower": 2,
+      "ThrustVectoringPercent": 0.4,
+      "VerticalThrustVectoringPercent": 0
+    },
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockLightBoatSonar",
+    "VehicleBuildType": "EVehicleBuildType::Shipyard",
+    "VehicleDynamicData": {
+      "DefaultSurfaceMovementRate": 0.7,
+      "EngineForce": 0,
+      "FuelCapacity": 200,
+      "FuelConsumptionPerSecond": 0.075,
+      "ItemHolderCapacity": 2,
+      "MajorDamagePercent": 0.85,
+      "MassOverride": 60000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 1750,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.7,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 130,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Cloth",
+          "Quantity": 150
         }
       },
       "ResourcesPerBuildCycle": 2,
@@ -23243,14 +24534,14 @@
       "DamageFalloff": 2,
       "DamageInnerRadius": 450,
       "DamageType": {
-        "DescriptionDetails": "Always has a chance to breach bunkers\nCauses Large Leaks against Large Ships",
+        "DescriptionDetails": "Causes Large Leaks against Large Ships",
         "DescriptionDetailsLocales": {
-          "de": "Hat immer eine Chance Bunker zu brechen\nVerursacht ein großes Leck auf großen Schiffen",
-          "en": "Always has a chance to breach bunkers\nCauses Large Leaks against Large Ships",
-          "fr": "A toujours une chance de causer une brèche dans les bunkers\nCause de Grandes Fuites contre les Grands Navires",
-          "pt": "Sempre tem uma chance de desabar bunkers\nCausa dos Grandes Vazamentos contra Grandes Navios",
-          "ru": "Всегда имеет шанс обрушить бункер\nОбразовывает большие пробоины у больших кораблей",
-          "zh": "总是有一定概率使地堡崩塌\n对抗大型舰船时造成大型泄漏"
+          "de": "Verursacht ein großes Leck auf großen Schiffen",
+          "en": "Causes Large Leaks against Large Ships",
+          "fr": "Cause de Grandes Fuites contre les Grands Navires",
+          "pt": "Causa dos Grandes Vazamentos contra Grandes Navios",
+          "ru": "Образовывает большие пробоины у больших кораблей",
+          "zh": "对抗大型舰船时造成大型泄漏"
         },
         "DisplayName": "High Explosive",
         "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeHEIcon.0",
@@ -23810,6 +25101,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -23823,6 +25121,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 45,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 500,
       "RudderLength": 500,
       "RudderTurnRate": 75,
@@ -23944,6 +25245,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 500,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -23957,6 +25265,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 500,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 400,
       "RudderLength": 400,
       "RudderTurnRate": 75,
@@ -25122,7 +26433,8 @@
     "VehicleProfileType": "EVehicleProfileType::Tank",
     "bIsCratable": false,
     "bIsReserveStockpiled": true,
-    "bIsStockpilable": true
+    "bIsStockpilable": true,
+    "bSupportsTankModes": false
   },
   {
     "ArmourType": "EArmourType::Tier2Tank",
@@ -25394,7 +26706,8 @@
     "VehiclesPerCrateBonusQuantity": 2,
     "bIsCratable": false,
     "bIsReserveStockpiled": true,
-    "bIsStockpilable": true
+    "bIsStockpilable": true,
+    "bSupportsTankModes": false
   },
   {
     "ArmourType": "EArmourType::Tier2Tank",
@@ -25457,7 +26770,7 @@
       "MassOverride": 10500,
       "MaxEncumbranceMassOverride": 0,
       "MaxHealth": 3650,
-      "MinTankArmourPercent": 0.3,
+      "MinTankArmourPercent": 0.33,
       "MinorDamagePercent": 0.7,
       "OffroadSnowPenalty": 1,
       "RepairCost": 165,
@@ -25473,7 +26786,7 @@
       "RotationSpeedCuttoff": 0,
       "SpeedSqrThreshold": 400,
       "SwimmingFuelConsumptionModifier": 1,
-      "TankArmour": 10500,
+      "TankArmour": 13550,
       "TankArmourMinPenetrationChance": 0.33,
       "TowingResistanceOverride": 0,
       "UpgradeResourceAmounts": {
@@ -25725,7 +27038,7 @@
       "FuelConsumptionPerSecond": 0.225,
       "ItemHolderCapacity": 3,
       "MajorDamagePercent": 0.85,
-      "MassOverride": 16500,
+      "MassOverride": 13300,
       "MaxEncumbranceMassOverride": 0,
       "MaxHealth": 3100,
       "MinTankArmourPercent": 0.33,
@@ -25739,7 +27052,7 @@
         }
       },
       "ResourcesPerBuildCycle": 1,
-      "ReverseSpeedModifier": 0.25,
+      "ReverseSpeedModifier": 0.35,
       "RotationRate": 0.12,
       "RotationSpeedCuttoff": 0,
       "SpeedSqrThreshold": 400,
@@ -26500,6 +27813,13 @@
       "BallastFloodRate": 0,
       "BeachedEngineForceMultiplier": 5,
       "Cad": 40,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        }
+      },
       "Cpd1": 1500,
       "Cpd2": 3000,
       "Csd1": 1500,
@@ -26513,6 +27833,9 @@
       "MaxDivePlaneAngle": 35,
       "MaxPropellerRPM": 1000,
       "MaxRudderAngle": 35,
+      "PostProcessCapsuleHalfHeight": 0,
+      "PostProcessCapsuleRadius": 0,
+      "PostProcessCapsuleZOffset": 0,
       "RudderDepth": 125,
       "RudderLength": 125,
       "RudderTurnRate": 75,
@@ -26597,6 +27920,74 @@
     "bCanUseStructures": true,
     "bIsCratable": true,
     "bIsReserveStockpiled": true,
+    "bIsStockpilable": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 0,
+      "AddedBurning": 0,
+      "AddedHeat": 0,
+      "BreachingModifier": 1,
+      "Damage": 400,
+      "DamageFalloff": 1,
+      "DamageInnerRadius": 450,
+      "DamageType": {
+        "DescriptionDetails": "Reduced damage against Trenches\nIncreased damage against Field Structures",
+        "DisplayName": "High Explosive",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeHEIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPHighExplosiveNoLeakDamageType.0",
+        "Type": "EDamageType::HighExplosive",
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 550,
+      "Suppression": 0
+    },
+    "ChassisName": "Depth Charge",
+    "CodeName": "MiniDepthChargeAmmo",
+    "Description": "A small depth charge for combating light submersibles.",
+    "DisplayName": "Model-8 “Kappa”",
+    "Encumbrance": 220,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/MiniDepthChargeAmmoIcon.0",
+    "ItemCategory": "EItemCategory::HeavyAmmo",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 80
+        },
+        {
+          "ItemCodeName": "HeavyExplosive",
+          "Quantity": 15
+        }
+      ],
+      "CrateProductionTime": 100,
+      "CrateRetrieveTime": 8,
+      "QuantityPerCrate": 5,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 8
+    },
+    "ItemFlagsMask": 17,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": true
+    },
+    "ItemProfileType": "EItemProfileType::HeavyAmmo",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPMiniDepthChargeAmmoPickup",
+    "ProductionCategories": {
+      "Factory": "EFactoryQueueType::HeavyAmmo",
+      "MassProductionFactory": "EFactoryQueueType::HeavyAmmo"
+    },
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeHEIcon.0",
+    "bIsCratable": true,
     "bIsStockpilable": true
   },
   {
@@ -26800,14 +28191,6 @@
   },
   {
     "ChassisName": "Mortar",
-    "ChassisNameLocales": {
-      "de": "Mörser",
-      "en": "Mortar",
-      "fr": "Mortier",
-      "pt": "Morteiro",
-      "ru": "Миномет",
-      "zh": "迫击炮"
-    },
     "CodeName": "Mortar",
     "Description": "This short-range cannon is designed to bombard enemy infantry with indirect fire.",
     "DescriptionLocales": {
@@ -27017,6 +28400,85 @@
     },
     "StockpileCategory": "Items",
     "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeHEIcon.0",
+    "bIsCratable": true,
+    "bIsStockpilable": true,
+    "bSupportsDirectFireMode": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 200,
+      "AddedBurning": 0,
+      "AddedHeat": 1,
+      "BreachingModifier": 1,
+      "Damage": 50,
+      "DamageFalloff": 200,
+      "DamageInnerRadius": 0,
+      "DamageType": {
+        "DescriptionDetails": "Deals damage to vehicle armour\nCauses damage over time to vehicle armour and infantry",
+        "DisplayName": "Anti-Tank Explosive",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPAntiTankExplosiveATRocketDamageType.0",
+        "Type": "EDamageType::AntiTankExplosive",
+        "VehicleSubsystemDisableMultipliers": 0,
+        "bApplyTankArmourAngleRangeBonuses": false,
+        "bApplyTankArmourMechanics": true,
+        "bCanWoundCharacter": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 400,
+      "Suppression": 20
+    },
+    "ChassisName": "Mortar Ammo",
+    "ChassisNameLocales": {
+      "de": "Mörsermunition",
+      "en": "Mortar Ammo",
+      "fr": "Munitions de Mortier",
+      "pt": "Munição de Morteiro",
+      "ru": "Боеприпасы для миномёта",
+      "zh": "迫击炮炮弹"
+    },
+    "CodeName": "MortarAmmoAT",
+    "Description": "This specially encased White Ash mortar round keeps the volatile payload from detonating on its operators. On impact, a plume of White Ash shreds enemy armour.",
+    "DirectFireExplosionClass": "War/Content/Blueprints/Items/MortarExplosionDirectFire.0",
+    "DisplayName": "White Ember Bomblet",
+    "Encumbrance": 75,
+    "ExplosionClass": "War/Content/Blueprints/Items/MortarAmmoATExplosion.0",
+    "Icon": "War/Content/Textures/UI/ItemIcons/MortarATAmmoIcon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 60
+        },
+        {
+          "ItemCodeName": "Explosive",
+          "Quantity": 70
+        }
+      ],
+      "CrateProductionTime": 100,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 15,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 7.5
+    },
+    "ItemFlagsMask": 17,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": true
+    },
+    "ItemProfileType": "EItemProfileType::HeavyAmmo",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPMortarAmmoATPickup",
+    "StockpileCategory": "Items",
+    "SubTypeIcon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
     "bIsCratable": true,
     "bIsStockpilable": true,
     "bSupportsDirectFireMode": true
@@ -27248,7 +28710,7 @@
       "zh": "迫击炮炮弹"
     },
     "CodeName": "MortarAmmoSH",
-    "Description": "An payload filled with shrapnel used with mortar tubes. Devastates nearby infantry.",
+    "Description": "A payload filled with shrapnel used with mortar tubes. Devastates nearby infantry.",
     "DescriptionLocales": {
       "de": "Ein mit Schrapnellen gefülltes Geschoss, mit dem Mörser geladen werden. Effektiv gegen Fußsoldaten im direkten Umfeld.",
       "en": "An payload filled with shrapnel used with mortar tubes. Devastates nearby infantry.",
@@ -27311,6 +28773,122 @@
     "bIsCratable": true,
     "bIsStockpilable": true,
     "bSupportsDirectFireMode": true
+  },
+  {
+    "AmmoDynamicData": {
+      "AccuracyRadius": 200,
+      "AddedBurning": 0,
+      "AddedHeat": 1,
+      "BreachingModifier": 1,
+      "Damage": 50,
+      "DamageFalloff": 200,
+      "DamageInnerRadius": 0,
+      "DamageType": {
+        "DescriptionDetails": "Deals damage to vehicle armour\nCauses damage over time to vehicle armour and infantry",
+        "DisplayName": "Anti-Tank Explosive",
+        "Icon": "War/Content/Textures/UI/ItemIcons/SubtypeATIcon.0",
+        "ObjectPath": "War/Content/Blueprints/DamageTypes/BPAntiTankExplosiveATRocketDamageType.0",
+        "Type": "EDamageType::AntiTankExplosive",
+        "VehicleSubsystemDisableMultipliers": 0,
+        "bApplyTankArmourAngleRangeBonuses": false,
+        "bApplyTankArmourMechanics": true,
+        "bCanWoundCharacter": true,
+        "bExposeInUI": true
+      },
+      "EnvironmentImpactAmount": 0,
+      "ExplosionRadius": 400,
+      "Suppression": 20
+    },
+    "ChassisName": "Mortar",
+    "CodeName": "MortarAT",
+    "Description": "The Manticore is a unproven prototype mortar design featuring a quad-barrel configuration. All four barrels fire simultaneously, raining down White Ash over a large area.",
+    "DisplayName": "Manticore Mortar",
+    "Encumbrance": 180,
+    "EquipmentSlot": "EEquipmentSlot::Primary",
+    "Icon": "War/Content/Textures/UI/ItemIcons/MortarATItemIcon.0",
+    "ItemCategory": "EItemCategory::HeavyArms",
+    "ItemComponentClass": {
+      "MaxDistance": 6500,
+      "MinDistance": 4500,
+      "MortarFlightTime": 3,
+      "MortarMinFlightTime": 2,
+      "MultiAmmo": [
+        "MortarAmmoAT"
+      ],
+      "ObjectPath": "War/Content/Blueprints/Items/BPMortarATItemComponent.0",
+      "TelegraphDelay": 1.6,
+      "bFireAsBurst": true
+    },
+    "ItemDynamicData": {
+      "CostPerCrate": [
+        {
+          "ItemCodeName": "Cloth",
+          "Quantity": 100
+        },
+        {
+          "ItemCodeName": "Wood",
+          "Quantity": 25
+        }
+      ],
+      "CrateProductionTime": 50,
+      "CrateRetrieveTime": 16,
+      "QuantityPerCrate": 3,
+      "ResearchLevel": 0,
+      "SingleRetrieveTime": 10
+    },
+    "ItemFlagsMask": 33,
+    "ItemProfileData": {
+      "ReserveStockpileMaxQuantity": 100,
+      "RetrieveQuantity": 1,
+      "StackTransferLimit": 1,
+      "bIsConvertibleToCrate": false,
+      "bIsCratable": true,
+      "bIsStackable": false,
+      "bIsStockpilable": true,
+      "bIsStockpiledWithAmmo": false,
+      "bUsableInVehicle": false
+    },
+    "ItemProfileType": "EItemProfileType::HandheldWeapon",
+    "ObjectPath": "War/Content/Blueprints/ItemPickups/BPMortarATPickup",
+    "StockpileCategory": "Items",
+    "TechID": "ETechID::UnlockMortarAT",
+    "WeaponDynamicData": {
+      "AddedBurningMultiplier": 1,
+      "Agility": 0,
+      "ArmourDamageModifier": 1,
+      "ArtilleryAccuracyMaxDist": 1200,
+      "ArtilleryAccuracyMinDist": 550,
+      "BaselineApexHalfAngle": 0,
+      "BreachingModifier": 1,
+      "CoverProvided": 0,
+      "DamageMultiplier": 1,
+      "MaxAmmo": 4,
+      "MaxApexHalfAngle": 0,
+      "MaxVehicleDeviationAngle": 0,
+      "MaximumRange": 0,
+      "MaximumReachability": 0,
+      "MinShoulderingDuration": 0,
+      "MovementData": {
+        "Stances": {
+          "TurnRateScale": 0.6,
+          "WalkingSpeedScale": 0.6
+        }
+      },
+      "ShoulderingDuration": 0,
+      "StabilityCostPerShot": 0,
+      "StabilityFloorFromMovement": 0,
+      "StabilityGainRate": 0,
+      "StabilityGainRateFromCover": 1,
+      "StaggerModifier": 1,
+      "SuppressionMultiplier": 1,
+      "TargetStabilityReductionPerShot": 0,
+      "TrackDisableChanceMultiplierOverride": 0,
+      "UIHalfAngleBias": 0,
+      "UIHalfAngleMultiplier": 1
+    },
+    "bCanBePrototyped": false,
+    "bIsCratable": true,
+    "bIsStockpilable": true
   },
   {
     "AmmoDynamicData": {
@@ -27637,6 +29215,228 @@
     "bIsCratable": false,
     "bIsReserveStockpiled": true,
     "bIsStockpilable": true
+  },
+  {
+    "ArmourType": "EArmourType::LightVehicle",
+    "ChassisName": "Half-Track Motorcycle",
+    "CodeName": "Motorcycle2IntelC",
+    "DepthCuttoffForSwimDamage": 150,
+    "Description": "This agile transmitter vehicle makes use of its unique tractor-like design to jam enemy radio transmissions and get out before being located.",
+    "DisplayName": "Kb-12 “Oracle”",
+    "FactionVariant": "EFactionId::Colonials",
+    "FuelTank": 150,
+    "Health": 750,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/Motorcycle2IntelCVehicleIcon.0",
+    "JammingCooldownTime": 3,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/Motorcycle/Motorcycle2/Motorcycle2IntelC/BPMotorcycle2IntelC",
+    "ParentBlueprint": "War/Content/Blueprints/Vehicles/Motorcycle/Motorcycle2/BPMotorcycle2Base.0",
+    "ShippableInfo": "EShippableType::Normal",
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockMotorcycle2Intel",
+    "VehicleBuildType": "EVehicleBuildType::VehicleFacility",
+    "VehicleDynamicData": {
+      "AltResourceAmounts": {
+        "OtherResources": [
+          {
+            "CodeName": "FacilityMaterials4",
+            "Quantity": 3
+          }
+        ],
+        "Resource": {
+          "CodeName": "FacilityMaterials2",
+          "Quantity": 30
+        }
+      },
+      "DefaultSurfaceMovementRate": 0.9,
+      "EngineForce": 9000,
+      "FuelCapacity": 150,
+      "FuelConsumptionPerSecond": 0.05,
+      "ItemHolderCapacity": 1,
+      "MajorDamagePercent": 0.7,
+      "MassOverride": 0,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 750,
+      "MinTankArmourPercent": 0,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 85,
+      "ResourceAmounts": {
+        "Resource": {
+          "Quantity": 1
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 0.5,
+      "RotationRate": 0.5,
+      "RotationSpeedCuttoff": 15,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 0,
+      "TankArmourMinPenetrationChance": 0,
+      "TowingResistanceOverride": 0,
+      "UpgradeResourceAmounts": {
+        "Resource": {
+          "CodeName": "FacilityMaterials1",
+          "Quantity": 80
+        }
+      },
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": true
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 24,
+      "BrakeForce": 12000,
+      "CenterOfGravityHeight": 0.3,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 7000,
+      "LowGearCutoff": 0.2,
+      "LowSpeedEngineForceMultiplier": 1,
+      "Mass": 1300,
+      "MassPerMuddyness": 800,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 500,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::HalftrackMotorcycle",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 60,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 45,
+      "RamDamageDealtFlags": 0,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": false,
+      "bCanTriggerWaterMine": false,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": true,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::OpenRoofWheeledTransport",
+    "bCanUseStructures": true,
+    "bIsCratable": false,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true,
+    "bSupportsIntelJamming": true
+  },
+  {
+    "ArmourType": "EArmourType::LightVehicle",
+    "ChassisName": "Half-Track Motorcycle",
+    "CodeName": "Motorcycle2IntelW",
+    "DepthCuttoffForSwimDamage": 150,
+    "Description": "The Augur Relay Bike offers a fast, manoeuvrable radio jamming device, with metal plating for driver protection.",
+    "DisplayName": "Faden & Co. Augur Relay Bike",
+    "FactionVariant": "EFactionId::Wardens",
+    "FuelTank": 150,
+    "Health": 900,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/Motorcycle2IntelWVehicleIcon.0",
+    "JammingCooldownTime": 3,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/Motorcycle/Motorcycle2/Motorcycle2IntelW/BPMotorcycle2IntelW",
+    "ParentBlueprint": "War/Content/Blueprints/Vehicles/Motorcycle/Motorcycle2/BPMotorcycle2Base.0",
+    "ShippableInfo": "EShippableType::Normal",
+    "StockpileCategory": "Vehicles",
+    "TechID": "ETechID::UnlockMotorcycle2Intel",
+    "VehicleBuildType": "EVehicleBuildType::VehicleFacility",
+    "VehicleDynamicData": {
+      "AltResourceAmounts": {
+        "OtherResources": [
+          {
+            "CodeName": "FacilityMaterials4",
+            "Quantity": 3
+          }
+        ],
+        "Resource": {
+          "CodeName": "FacilityMaterials2",
+          "Quantity": 30
+        }
+      },
+      "DefaultSurfaceMovementRate": 0.85,
+      "EngineForce": 9500,
+      "FuelCapacity": 150,
+      "FuelConsumptionPerSecond": 0.05,
+      "ItemHolderCapacity": 1,
+      "MajorDamagePercent": 0.7,
+      "MassOverride": 0,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 900,
+      "MinTankArmourPercent": 0,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 85,
+      "ResourceAmounts": {
+        "Resource": {
+          "Quantity": 1
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 0.4,
+      "RotationRate": 0.5,
+      "RotationSpeedCuttoff": 15,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 0,
+      "TankArmourMinPenetrationChance": 0,
+      "TowingResistanceOverride": 0,
+      "UpgradeResourceAmounts": {
+        "Resource": {
+          "CodeName": "FacilityMaterials1",
+          "Quantity": 80
+        }
+      },
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": true
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 24,
+      "BrakeForce": 12000,
+      "CenterOfGravityHeight": 0.3,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 7000,
+      "LowGearCutoff": 0.2,
+      "LowSpeedEngineForceMultiplier": 1,
+      "Mass": 1300,
+      "MassPerMuddyness": 800,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 500,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::HalftrackMotorcycle",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 60,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 45,
+      "RamDamageDealtFlags": 0,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": false,
+      "bCanTriggerWaterMine": false,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": true,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::OpenRoofWheeledTransport",
+    "bCanUseStructures": true,
+    "bIsCratable": false,
+    "bIsReserveStockpiled": true,
+    "bIsStockpilable": true,
+    "bSupportsIntelJamming": true
   },
   {
     "ArmourType": "EArmourType::LightVehicle",
@@ -28311,7 +30111,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,
@@ -28584,7 +30384,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,
@@ -29707,7 +31507,7 @@
     "Icon": "War/Content/Textures/UI/StructureIcons/ResourceContainerIcon.0",
     "MaxHealth": 600,
     "ObjectPath": "War/Content/Blueprints/Structures/BPResourceContainer",
-    "ProceduralUseVolumeFactor": 0,
+    "ProceduralUseVolumeFactor": 0.8,
     "ProductionCategories": {
       "MassProductionFactory": "EFactoryQueueType::Structures"
     },
@@ -36098,6 +37898,402 @@
     "bIsStockpilable": true
   },
   {
+    "AlternateDamageRulesCodeNames": [
+      "DepthChargeAmmo",
+      "WaterMine",
+      "TorpedoAmmo",
+      "MiniTorpedoAmmo",
+      "MiniDepthChargeAmmo"
+    ],
+    "ArmourType": "EArmourType::Tier1Ship",
+    "Ballasts": [
+      {
+        "BlowElectricityCost": 3,
+        "BlowRate": 0.075,
+        "BlowRateNoElectricity": 0.005,
+        "FloodPercent": 0,
+        "FloodRate": 0.05,
+        "FloodedMass": 35254,
+        "Offset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "TargetFloodPercent": 0,
+        "Type": "EBallastType::Main"
+      }
+    ],
+    "ChassisName": "Submarine",
+    "CodeName": "SubmarineLightC",
+    "ControlSurfaces": [
+      {
+        "Dimensions": {
+          "X": 300,
+          "Y": 600
+        },
+        "Pivot": {
+          "X": -1050,
+          "Y": 0,
+          "Z": -270
+        },
+        "bInvertedControls": true,
+        "bVertical": false
+      }
+    ],
+    "Description": "The AF-e is a cheap, short-range submarine designed for hit-and-run missions. Operating mostly in shallows, this port defender is equipped with a mounted anti-air machinegun for defence and fires mini-torpedoes when diving.",
+    "DisplayName": "AF-e “Palaemon”",
+    "ElectricityRechargePerSecond": 1,
+    "FactionVariant": "EFactionId::Colonials",
+    "FuelTank": {
+      "FuelCapacity": 200,
+      "bCanSiphon": true
+    },
+    "Health": 1900,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/SubmarineLightCItemIcon.0",
+    "IntelType": "EMapIntelligenceType::Ship",
+    "Leaks": "EFastArraySerializerDeltaFlags::HasBeenSerialized",
+    "MaxDamageDepth": 2400,
+    "MaxDepthForDismount": 150,
+    "MaxElectricity": 100,
+    "MinDamageDepth": 1400,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/SubmarineLight/SubmarineLightC/BPSubmarineLightC",
+    "PayloadMeshesLeft": {
+      "GunnerIndex": 1,
+      "bUseForMuzzleTransform": true
+    },
+    "ProductionCategories": {
+      "MassProductionFactory": "EFactoryQueueType::Vehicles"
+    },
+    "ShipDynamicData": {
+      "BallastBlowRate": 0.1,
+      "BallastFloodRate": 0.1,
+      "BeachedEngineForceMultiplier": 8,
+      "Cad": 500,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 21.8,
+          "Y": 0,
+          "Z": -200
+        }
+      },
+      "Cpd1": 1000,
+      "Cpd2": 3000,
+      "Csd1": 1000,
+      "Csd2": 3000,
+      "DivePlaneTurnRate": 90,
+      "DragReferenceSpeed": 5,
+      "Fp": 1,
+      "Fs": 1,
+      "FullyFloodedEngineForceMultiplier": 0.05,
+      "GammaMax": 5,
+      "MaxDivePlaneAngle": 30,
+      "MaxPropellerRPM": 300,
+      "MaxRudderAngle": 45,
+      "PostProcessCapsuleHalfHeight": 1000,
+      "PostProcessCapsuleRadius": 200,
+      "PostProcessCapsuleZOffset": -200,
+      "PostProcessMaterial": "War/Content/Blueprints/Vehicles/LargeShips/SubmarineW/SubmarinePostProcess.0",
+      "RudderDepth": 600,
+      "RudderLength": 600,
+      "RudderTurnRate": 45,
+      "SecondsToMaxRPM": 1,
+      "SlammingPower": 2,
+      "ThrustVectoringPercent": 0.4,
+      "VerticalThrustVectoringPercent": 0
+    },
+    "SquadLockDuration": 1800,
+    "StockpileCategory": "Vehicles",
+    "SubmergedElectricityPerSecond": 0.33,
+    "TechID": "ETechID::UnlockSubmarineLight",
+    "TorpedoTubeSeats": [
+      [
+        2,
+        1
+      ]
+    ],
+    "VehicleBuildType": "EVehicleBuildType::Shipyard",
+    "VehicleDynamicData": {
+      "DefaultSurfaceMovementRate": 0.7,
+      "EngineForce": 0,
+      "FuelCapacity": 200,
+      "FuelConsumptionPerSecond": 0.075,
+      "ItemHolderCapacity": 2,
+      "MajorDamagePercent": 0.75,
+      "MassOverride": 90000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 1900,
+      "MinTankArmourPercent": 0.3,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 250,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Wood",
+          "Quantity": 125
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 1,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 0,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 8000,
+      "TankArmourMinPenetrationChance": 0.3,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 70,
+      "BrakeForce": 26000,
+      "CenterOfGravityHeight": 1.4,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 20000,
+      "LowGearCutoff": 0.45,
+      "LowSpeedEngineForceMultiplier": 1.5,
+      "Mass": 7500,
+      "MassPerMuddyness": 2000,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 260,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::Truck",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 0,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 0,
+      "RamDamageDealtFlags": 37,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": true,
+      "bCanTriggerWaterMine": true,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": false,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::CombatShip",
+    "bCanBeDisabled": true,
+    "bCanBeLocked": true,
+    "bDestroysIceWhenWaterTravelling": false,
+    "bIsCratable": true,
+    "bIsLightSubmarine": true,
+    "bIsStockpilable": true
+  },
+  {
+    "AlternateDamageRulesCodeNames": [
+      "DepthChargeAmmo",
+      "WaterMine",
+      "TorpedoAmmo",
+      "MiniTorpedoAmmo",
+      "MiniDepthChargeAmmo"
+    ],
+    "ArmourType": "EArmourType::Tier1Ship",
+    "Ballasts": [
+      {
+        "BlowElectricityCost": 3,
+        "BlowRate": 0.075,
+        "BlowRateNoElectricity": 0.005,
+        "FloodPercent": 0,
+        "FloodRate": 0.05,
+        "FloodedMass": 55993.984,
+        "Offset": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "TargetFloodPercent": 0,
+        "Type": "EBallastType::Main"
+      }
+    ],
+    "ChassisName": "Submarine",
+    "CodeName": "SubmarineLightW",
+    "ControlSurfaces": [
+      {
+        "Dimensions": {
+          "X": 450,
+          "Y": 600
+        },
+        "Pivot": {
+          "X": 750,
+          "Y": 0,
+          "Z": -270
+        },
+        "bInvertedControls": false,
+        "bVertical": false
+      },
+      {
+        "Dimensions": {
+          "X": 150,
+          "Y": 400
+        },
+        "Pivot": {
+          "X": -1050,
+          "Y": 0,
+          "Z": -270
+        },
+        "bInvertedControls": true,
+        "bVertical": false
+      }
+    ],
+    "Description": "This small, single-ballast submersible has limited dive range but is far more manoeuvrable when compared to its larger counterpart. While submersed, Hodari is capable of firing mini-torpedoes and is fitted with a mounted machine gun for air defence when surfaced.",
+    "DisplayName": "Hodari",
+    "ElectricityRechargePerSecond": 0.8,
+    "FactionVariant": "EFactionId::Wardens",
+    "FuelTank": {
+      "FuelCapacity": 200,
+      "bCanSiphon": true
+    },
+    "Health": 1750,
+    "Icon": "War/Content/Textures/UI/VehicleIcons/SubmarineLightWItemIcon.0",
+    "IntelType": "EMapIntelligenceType::Ship",
+    "Leaks": "EFastArraySerializerDeltaFlags::HasBeenSerialized",
+    "MaxDamageDepth": 2400,
+    "MaxDepthForDismount": 150,
+    "MinDamageDepth": 1400,
+    "ObjectPath": "War/Content/Blueprints/Vehicles/SubmarineLight/SubmarineLightW/BPSubmarineLightW",
+    "PayloadMeshesLeft": {
+      "GunnerIndex": 1,
+      "bUseForMuzzleTransform": true
+    },
+    "ProductionCategories": {
+      "MassProductionFactory": "EFactoryQueueType::Vehicles"
+    },
+    "ShipDynamicData": {
+      "BallastBlowRate": 0.1,
+      "BallastFloodRate": 0.1,
+      "BeachedEngineForceMultiplier": 8,
+      "Cad": 500,
+      "CoGOffset": {
+        "CoGOffset": {
+          "X": 60,
+          "Y": 0,
+          "Z": -200
+        }
+      },
+      "Cpd1": 1000,
+      "Cpd2": 3000,
+      "Csd1": 1000,
+      "Csd2": 3000,
+      "DivePlaneTurnRate": 15,
+      "DragReferenceSpeed": 5,
+      "Fp": 1,
+      "Fs": 1,
+      "FullyFloodedEngineForceMultiplier": 0.05,
+      "GammaMax": 5,
+      "MaxDivePlaneAngle": 40,
+      "MaxPropellerRPM": 300,
+      "MaxRudderAngle": 45,
+      "PostProcessCapsuleHalfHeight": 1000,
+      "PostProcessCapsuleRadius": 200,
+      "PostProcessCapsuleZOffset": -200,
+      "PostProcessMaterial": "War/Content/Blueprints/Vehicles/LargeShips/SubmarineW/SubmarinePostProcess.0",
+      "RudderDepth": 500,
+      "RudderLength": 500,
+      "RudderTurnRate": 45,
+      "SecondsToMaxRPM": 1,
+      "SlammingPower": 2,
+      "ThrustVectoringPercent": 0.4,
+      "VerticalThrustVectoringPercent": 0.4
+    },
+    "SquadLockDuration": 1800,
+    "StockpileCategory": "Vehicles",
+    "SubmergedElectricityPerSecond": 0.4,
+    "TechID": "ETechID::UnlockSubmarineLight",
+    "TorpedoTubeSeats": [
+      [
+        2,
+        1
+      ]
+    ],
+    "VehicleBuildType": "EVehicleBuildType::Shipyard",
+    "VehicleDynamicData": {
+      "DefaultSurfaceMovementRate": 0.7,
+      "EngineForce": 0,
+      "FuelCapacity": 200,
+      "FuelConsumptionPerSecond": 0.075,
+      "ItemHolderCapacity": 2,
+      "MajorDamagePercent": 0.75,
+      "MassOverride": 110000,
+      "MaxEncumbranceMassOverride": 0,
+      "MaxHealth": 1750,
+      "MinTankArmourPercent": 0.33,
+      "MinorDamagePercent": 0.5,
+      "OffroadSnowPenalty": 1,
+      "RepairCost": 250,
+      "ResourceAmounts": {
+        "Resource": {
+          "CodeName": "Wood",
+          "Quantity": 125
+        }
+      },
+      "ResourcesPerBuildCycle": 1,
+      "ReverseSpeedModifier": 1,
+      "RotationRate": 0.25,
+      "RotationSpeedCuttoff": 0,
+      "SpeedSqrThreshold": 500,
+      "SwimmingFuelConsumptionModifier": 1,
+      "TankArmour": 9100,
+      "TankArmourMinPenetrationChance": 0.28,
+      "TowingResistanceOverride": 0,
+      "VehicleSubsystemDisableChances": 0,
+      "VehicleSubsystemRepairCost": 0,
+      "bHasTierUpgrades": false
+    },
+    "VehicleMovementProfileData": {
+      "AirResistance": 70,
+      "BrakeForce": 26000,
+      "CenterOfGravityHeight": 1.4,
+      "DamageToMuddyness": 0.001,
+      "EncumbrancePerMuddyness": 2000,
+      "ExtinguishingDamageMultiplier": 1,
+      "HandbrakeForce": 20000,
+      "LowGearCutoff": 0.45,
+      "LowSpeedEngineForceMultiplier": 1.5,
+      "Mass": 7500,
+      "MassPerMuddyness": 2000,
+      "MaxEncumbranceMassOverride": 0,
+      "MuddynessDecayPerDistance": 5e-6,
+      "MuddynessDecayPerDistanceInWater": 0.0005,
+      "RollingResistance": 260,
+      "TowingResistance": 0,
+      "bCanRotateInPlace": false,
+      "bSupportsManualLowGear": false,
+      "bUsesDifferentialSteering": false
+    },
+    "VehicleMovementProfileType": "EVehicleMovementProfileType::Truck",
+    "VehicleProfileData": {
+      "DamageDrivingOverIce": 0,
+      "DamageDrivingOverStructures": 0,
+      "DrivingSpeedThreshold": 100,
+      "MaxVehicleAngle": 0,
+      "RamDamageDealtFlags": 37,
+      "bCanTriggerInfantryMine": true,
+      "bCanTriggerMine": true,
+      "bCanTriggerWaterMine": true,
+      "bEnableStealth": false,
+      "bIsAllowedToLoadMultiple": false,
+      "bUsesGas": true,
+      "bUsesRollTrace": true
+    },
+    "VehicleProfileType": "EVehicleProfileType::CombatShip",
+    "bCanBeDisabled": true,
+    "bCanBeLocked": true,
+    "bDestroysIceWhenWaterTravelling": false,
+    "bIsCratable": true,
+    "bIsLightSubmarine": true,
+    "bIsStockpilable": true
+  },
+  {
     "ChassisName": "Raw Material",
     "ChassisNameLocales": {
       "de": "Rohmaterial",
@@ -38622,7 +40818,9 @@
       "bEnableItemEncumbrance": true
     },
     "FactionVariant": "EFactionId::Colonials",
+    "Health": 900,
     "Icon": "War/Content/Textures/UI/VehicleIcons/TruckMultiCIcon.0",
+    "IntelType": "EMapIntelligenceType::Vehicle",
     "ObjectPath": "War/Content/Blueprints/Vehicles/Truck/BPTruckMultiC",
     "ShippableInfo": "EShippableType::Large",
     "SpoolingHandler": true,
@@ -38761,7 +40959,9 @@
       "bEnableItemEncumbrance": true
     },
     "FactionVariant": "EFactionId::Colonials",
+    "Health": 900,
     "Icon": "War/Content/Textures/UI/VehicleIcons/TruckOffensiveVehicleIcon.0",
+    "IntelType": "EMapIntelligenceType::Vehicle",
     "ObjectPath": "War/Content/Blueprints/Vehicles/Truck/BPTruckOffensiveC",
     "ParentBlueprint": "War/Content/Blueprints/Vehicles/Truck/BPTruckBaseC.0",
     "ShippableInfo": "EShippableType::Large",
@@ -39300,7 +41500,7 @@
     "ItemProfileData": {
       "ReserveStockpileMaxQuantity": 100,
       "RetrieveQuantity": 1,
-      "StackTransferLimit": 2,
+      "StackTransferLimit": 1,
       "bIsConvertibleToCrate": true,
       "bIsCratable": true,
       "bIsStackable": false,

@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Catalog and icon database updated for the game version of December 17**, with its 19 new
+  items, vehicles and ammunition.
+- fs-assets 0.5.2.
+
 ### Fixed
+- **Crates of every aircraft are recognised.** Only those of the scout planes were: the
+  catalog marked the rest as not cratable, so the database had no icon for their crates.
 - Configurations written by a test build that kept the time of the last Discord post are
   migrated instead of rejected.
 - `fs-tools` says why the configuration cannot be loaded, instead of **File → Configuration**
