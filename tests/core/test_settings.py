@@ -742,6 +742,27 @@ class TestGroupingMigration:
         settings = AppSettings(**migrated)
         assert settings.output.handlers[0].grouping == StockpileGrouping(grouping)
 
+    @pytest.mark.parametrize("version", [15, 16])
+    def test_the_last_post_time_of_test_builds_is_dropped(self, version: int) -> None:
+        """Some builds stored it beside the Discord settings, which forbid unknown fields."""
+        handler = {
+            "type": "discord",
+            "url": "https://discord.com/api/webhooks/1/token",
+            "aggregate": True,
+            "min_interval_minutes": 0.0,
+            "last_sent_at": "2026-10-05T02:40:21.432022+00:00",
+        }
+
+        migrated = ConfigMigrator.apply_migrations(
+            {**self._v16(handler), "config_version": version}
+        )
+
+        entry = migrated["output"]["handlers"][0]
+        assert "last_sent_at" not in entry["handler"]
+        assert entry["handler"]["url"] == handler["url"]
+        settings = AppSettings(**migrated)
+        assert settings.output.handlers[0].grouping == StockpileGrouping.ALL
+
     def test_other_handlers_are_left_alone(self) -> None:
         """Only the image handlers had the switch."""
         handler = {"type": "file", "path": "out.json"}

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Configurations written by a test build that kept the time of the last Discord post are
+  migrated instead of rejected.
+- `fs-tools` says why the configuration cannot be loaded, instead of **File → Configuration**
+  doing nothing.
+
 ## [1.4.0] - 2026-11-07
 
 ### Added

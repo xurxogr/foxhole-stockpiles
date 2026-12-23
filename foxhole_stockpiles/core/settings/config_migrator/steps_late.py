@@ -269,6 +269,21 @@ def migrate_v15_to_v16(data: dict[str, Any]) -> dict[str, Any]:
 _IMAGE_HANDLER_TYPES = frozenset({"image", "discord"})
 
 
+def _without_last_post_time(handler: dict[str, Any]) -> dict[str, Any]:
+    """Drop the time of the last post that some test builds kept in a Discord handler.
+
+    Args:
+        handler (dict[str, Any]): The settings of one handler.
+
+    Returns:
+        dict[str, Any]: A copy without ``last_sent_at``, or the same handler if it
+            has none.
+    """
+    if handler.get("type") != "discord" or "last_sent_at" not in handler:
+        return handler
+    return {key: value for key, value in handler.items() if key != "last_sent_at"}
+
+
 def _with_grouping(handler: dict[str, Any]) -> dict[str, Any]:
     """Replace the ``aggregate`` switch of an image handler with ``grouping``.
 
@@ -294,7 +309,7 @@ def migrate_v16_to_v17(data: dict[str, Any]) -> dict[str, Any]:
     merged every stockpile of a send, becomes ``grouping``, which can also
     group them by hex or by place: ``true`` is ``"all"`` and ``false`` is
     ``"none"``. The old field is dropped, as the settings models forbid
-    unknown fields.
+    unknown fields, and so is the ``last_sent_at`` that test builds wrote.
 
     Args:
         data (dict[str, Any]): V16 configuration data.
@@ -307,7 +322,7 @@ def migrate_v16_to_v17(data: dict[str, Any]) -> dict[str, Any]:
         return data
 
     handlers = [
-        {**config, "handler": _with_grouping(config["handler"])}
+        {**config, "handler": _with_grouping(_without_last_post_time(config["handler"]))}
         if isinstance(config, dict) and isinstance(config.get("handler"), dict)
         else config
         for config in output["handlers"]
