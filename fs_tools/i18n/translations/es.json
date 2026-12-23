@@ -55,7 +55,9 @@
       "database_info": "Muestra el número de plantillas por mod y resolución."
     },
     "no_database_title": "Sin base de datos configurada",
-    "no_database_message": "No hay ninguna base de datos de plantillas configurada. Configúrela primero en la configuración de fs."
+    "no_database_message": "No hay ninguna base de datos de plantillas configurada. Configúrela primero en la configuración de fs.",
+    "config_error_title": "Error al cargar la configuración",
+    "config_error_message": "No se pudo cargar el archivo de configuración:\n{path}\n\n{error}\n\nCorrija el archivo o cámbiele el nombre para empezar con una configuración nueva."
   },
   "settings_dialog": {
     "title": "Configuración de FS Tools",

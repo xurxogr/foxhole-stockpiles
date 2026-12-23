@@ -55,7 +55,9 @@
       "database_info": "Vorlagenanzahl pro Mod und Auflösung anzeigen."
     },
     "no_database_title": "Keine Datenbank konfiguriert",
-    "no_database_message": "Keine Vorlagendatenbank konfiguriert. Bitte konfigurieren Sie zuerst eine in der fs-Konfiguration."
+    "no_database_message": "Keine Vorlagendatenbank konfiguriert. Bitte konfigurieren Sie zuerst eine in der fs-Konfiguration.",
+    "config_error_title": "Fehler beim Laden der Konfiguration",
+    "config_error_message": "Die Konfigurationsdatei konnte nicht geladen werden:\n{path}\n\n{error}\n\nKorrigieren Sie die Datei oder benennen Sie sie um, um mit einer neuen Konfiguration zu beginnen."
   },
   "settings_dialog": {
     "title": "FS Tools-Konfiguration",

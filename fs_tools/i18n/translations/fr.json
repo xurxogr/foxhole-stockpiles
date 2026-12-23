@@ -55,7 +55,9 @@
       "database_info": "Afficher le nombre de modèles par mod et résolution."
     },
     "no_database_title": "Aucune base de données configurée",
-    "no_database_message": "Aucune base de données de modèles n'est configurée. Veuillez d'abord en configurer une dans la configuration de fs."
+    "no_database_message": "Aucune base de données de modèles n'est configurée. Veuillez d'abord en configurer une dans la configuration de fs.",
+    "config_error_title": "Erreur de chargement de la configuration",
+    "config_error_message": "Impossible de charger le fichier de configuration :\n{path}\n\n{error}\n\nCorrigez le fichier ou renommez-le pour repartir d'une nouvelle configuration."
   },
   "settings_dialog": {
     "title": "Configuration de FS Tools",

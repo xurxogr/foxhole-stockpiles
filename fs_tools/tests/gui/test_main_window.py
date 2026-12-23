@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from foxhole_stockpiles.core.settings.config_path import default_config_path
 from fs_tools.gui.main_window import ToolsMainWindow
 from fs_tools.gui.windows.catalog_builder_window import CatalogBuilderWindow
 from fs_tools.gui.windows.icon_import_window import IconImportWindow
@@ -80,6 +81,21 @@ def test_show_settings(window: ToolsMainWindow) -> None:
         window.show_settings()
         mock_cls.assert_called_once_with(window)
         mock_cls.return_value.exec.assert_called_once()
+
+
+def test_show_settings_reports_a_broken_config(window: ToolsMainWindow) -> None:
+    """A configuration that cannot be loaded is reported instead of doing nothing."""
+    with (
+        patch("fs_tools.gui.main_window.get_settings", side_effect=ValueError("bad field")),
+        patch("fs_tools.gui.main_window.QMessageBox.critical") as mock_critical,
+        patch("fs_tools.gui.main_window.SettingsDialog") as mock_cls,
+    ):
+        window.show_settings()
+        mock_cls.assert_not_called()
+        mock_critical.assert_called_once()
+        message = mock_critical.call_args.args[2]
+        assert "bad field" in message
+        assert str(default_config_path()) in message
 
 
 def test_tool_rows_enabled_when_configured(qtbot: Any) -> None:

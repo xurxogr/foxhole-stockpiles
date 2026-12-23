@@ -18,8 +18,9 @@ from PySide6.QtWidgets import (
 )
 
 from foxhole_stockpiles import __version__
-from foxhole_stockpiles.core.settings import reload_settings
+from foxhole_stockpiles.core.settings import get_settings, reload_settings
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
+from foxhole_stockpiles.core.settings.config_path import default_config_path
 from foxhole_stockpiles.i18n import on_language_changed, t
 from fs_tools.gui.widgets.tool_launcher_row import ToolLauncherRow
 from fs_tools.gui.windows.catalog_builder_window import CatalogBuilderWindow
@@ -248,7 +249,22 @@ class ToolsMainWindow(QMainWindow):
         self._open(DatabaseInfoWindow(self, initial_db_path=self._configured_database_path()))
 
     def show_settings(self) -> None:
-        """Open the fs-tools configuration dialog."""
+        """Open the fs-tools configuration dialog.
+
+        A configuration that cannot be loaded is reported and the dialog stays
+        closed: saving defaults over it would lose the values it holds.
+        """
+        try:
+            get_settings()
+        except Exception as e:  # noqa: BLE001 - surface any load failure to the user
+            logger.error("Could not load the configuration: %s", e)
+            QMessageBox.critical(
+                self,
+                t("tools_window.config_error_title"),
+                t("tools_window.config_error_message", path=default_config_path(), error=e),
+            )
+            return
+
         dialog = SettingsDialog(self)
         dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
         dialog.exec()

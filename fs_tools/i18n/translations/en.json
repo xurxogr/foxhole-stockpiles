@@ -55,7 +55,9 @@
       "database_info": "View template counts per mod and resolution."
     },
     "no_database_title": "No database configured",
-    "no_database_message": "No template database is configured. Set one in the fs configuration first."
+    "no_database_message": "No template database is configured. Set one in the fs configuration first.",
+    "config_error_title": "Error loading configuration",
+    "config_error_message": "The configuration file could not be loaded:\n{path}\n\n{error}\n\nFix the file, or rename it to start with a new configuration."
   },
   "settings_dialog": {
     "title": "FS Tools Configuration",

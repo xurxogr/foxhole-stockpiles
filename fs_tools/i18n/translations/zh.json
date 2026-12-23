@@ -55,7 +55,9 @@
       "database_info": "查看每个 mod 和分辨率的模板数量。"
     },
     "no_database_title": "未配置数据库",
-    "no_database_message": "未配置模板数据库。请先在 fs 配置中设置一个。"
+    "no_database_message": "未配置模板数据库。请先在 fs 配置中设置一个。",
+    "config_error_title": "加载配置时出错",
+    "config_error_message": "无法加载配置文件：\n{path}\n\n{error}\n\n请修复该文件，或将其重命名以使用新的配置。"
   },
   "settings_dialog": {
     "title": "FS Tools 配置",
