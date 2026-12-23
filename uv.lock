@@ -604,7 +604,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fs-assets", specifier = ">=0.5.0" },
+    { name = "fs-assets", specifier = ">=0.5.2" },
     { name = "fs-ocr", specifier = ">=1.1.0" },
     { name = "fs-sav", specifier = ">=0.4.1" },
     { name = "google-api-python-client", specifier = ">=2.201.0" },
@@ -636,13 +636,13 @@ provides-extras = ["dev", "build", "capture"]
 
 [[package]]
 name = "fs-assets"
-version = "0.5.0"
+version = "0.5.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/62/e0/1984ee11003d5e7a7e34bbadd8547be70e62fd9399e73d72e5deddbaba0b/fs_assets-0.5.0.tar.gz", hash = "sha256:b4ac3cc9d2cc119661f5bfca32b6e97a939567d45519c7cafb37c2d9feca6535", size = 219687, upload-time = "2026-11-07T12:04:35.229Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/47/3149c669ae491c9827df3904dab6d51501cc9d5308efb5d333460839f4c6/fs_assets-0.5.2.tar.gz", hash = "sha256:35fb6be25d239bbd7f9631ae88307c148d7b7ba85eb1223b6d3292c578c4447e", size = 221259, upload-time = "2026-12-23T23:48:16.994Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/0d/e5bc1bebd787267094b317f39988b0844fe7935f23587c3d0b7fef475d16/fs_assets-0.5.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:ebbdfaaedcc75976ca1107fa0c2ebc7305f2646b5408ce34f74e99dcb4474857", size = 3761292, upload-time = "2026-11-07T12:04:30.344Z" },
-    { url = "https://files.pythonhosted.org/packages/24/39/38d2b000417254a435e5765abcdd43be3ba151172bcd4be40101aa889379/fs_assets-0.5.0-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:c3527b7c432aed0a35a883e67f4cfffab152586ec6bc5703d9371e027a975ba3", size = 4483889, upload-time = "2026-11-07T12:04:32.163Z" },
-    { url = "https://files.pythonhosted.org/packages/38/fa/13ee9741efed6e66bc06742a30a2dd225397f6ceabe3edcb3e01e3d4082a/fs_assets-0.5.0-cp310-abi3-win_amd64.whl", hash = "sha256:6c59d605f5d0c2383d05001ec62eee4e22a9064cfb9f9911055c81b03c787a4b", size = 5949529, upload-time = "2026-11-07T12:04:33.73Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/00/2da2be933dc5440a79a3f56af3784002879a80dfa118215c00cd85115714/fs_assets-0.5.2-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:9498d4324160095499c2194379c7e4c955db71a2fc4cfddf7d2418308e6d1a45", size = 3775340, upload-time = "2026-12-23T23:48:12.598Z" },
+    { url = "https://files.pythonhosted.org/packages/03/ce/031aa66cad23967b80ee6ecc8557c9fd8bd4983750a5bf29246f40a006d4/fs_assets-0.5.2-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:a6a72bf7b788382d95cc729e1423fa50371991630d298e202bc8875a5034b460", size = 4499996, upload-time = "2026-12-23T23:48:14.187Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/56/45a9a4744fecc1bd168aa804e9fb50eec9b931cbb2f7fd9e18c849bdedc7/fs_assets-0.5.2-cp310-abi3-win_amd64.whl", hash = "sha256:87c7db3f28e8c67fa25fa07f4a848c17893039acfdbcbc84d39f372bad828772", size = 5981246, upload-time = "2026-12-23T23:48:15.714Z" },
 ]
 
 [[package]]
