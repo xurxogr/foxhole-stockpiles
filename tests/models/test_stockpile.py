@@ -4,7 +4,9 @@ This module contains comprehensive tests for the Stockpile model,
 including business logic, serialization, and application-specific functionality.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta, timezone
+
+import pytest
 
 from foxhole_stockpiles.enums.stockpile_type import StockpileType
 from foxhole_stockpiles.models.stockpile import Stockpile
@@ -71,9 +73,9 @@ class TestStockpile:
 
     def test_stockpile_timestamp_auto_generation(self) -> None:
         """Test that timestamp is automatically generated for tracking."""
-        before = datetime.now()
+        before = datetime.now(UTC)
         stockpile = Stockpile()
-        after = datetime.now()
+        after = datetime.now(UTC)
 
         # Verify timestamp was generated and is within expected range
         assert isinstance(stockpile.timestamp, datetime)
@@ -142,3 +144,19 @@ class TestStockpile:
     def test_to_key_without_location(self) -> None:
         """Missing hex and coords fall back to empty hex and 0,0."""
         assert Stockpile(type=StockpileType.SEAPORT).to_key() == "Seaport::0,0:"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        datetime(2026, 6, 23, 16, 30, 38),
+        datetime(2026, 6, 23, 18, 30, 38, tzinfo=timezone(timedelta(hours=2))),
+    ],
+    ids=["without a time zone", "of another time zone"],
+)
+def test_the_timestamp_is_always_utc(value: datetime) -> None:
+    """Every source is comparable, and the JSON output has no time zone to tell them apart."""
+    stockpile = Stockpile(timestamp=value)
+
+    assert stockpile.timestamp == datetime(2026, 6, 23, 16, 30, 38, tzinfo=UTC)
+    assert stockpile.model_dump(mode="json")["timestamp"] == "2026-06-23T16:30:38"

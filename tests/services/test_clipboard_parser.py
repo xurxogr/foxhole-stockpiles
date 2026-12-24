@@ -1,5 +1,6 @@
 """Tests for the clipboard stockpile-export parser."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -361,3 +362,46 @@ def test_infer_faction_majority() -> None:
         _infer_faction({ItemFaction.WARDENS: 1, ItemFaction.COLONIALS: 9}) == ItemFaction.COLONIALS
     )
     assert _infer_faction({ItemFaction.WARDENS: 3, ItemFaction.COLONIALS: 3}) == ItemFaction.NEUTRAL
+
+
+@pytest.mark.parametrize(
+    ("type_name", "name", "is_reserve"),
+    [
+        ("Seaport", "Logi", True),
+        ("Storage Depot", "Logi", True),
+        ("Seaport", "Public", False),
+        ("Seehafen", "Öffentlich", False),
+        ("Seaport", "Público", False),
+        ("Seaport", "Общий", False),
+        ("Seaport", "公共", False),
+        ("Seaport", "", False),
+        ("Hospital", "Logi", False),
+    ],
+)
+def test_a_named_stockpile_of_a_port_or_depot_is_a_reserve(
+    type_name: str, name: str, is_reserve: bool
+) -> None:
+    """Outputs tell reserves apart from the public stockpile of the same structure."""
+    text = f"Terminus - Town - {type_name} - {name} - X: 0.1 Y: 0.2,2026.06.23-16.30.38\n"
+
+    stockpile = parse_clipboard(text, ClipboardCodeMap({}))
+
+    assert stockpile is not None
+    assert stockpile.is_reserve is is_reserve
+
+
+def test_the_time_of_the_export_is_utc() -> None:
+    """The game writes it in UTC, whatever the time zone of the computer."""
+    text = "Terminus - Town - Seaport - Logi - X: 0.1 Y: 0.2,2026.06.23-16.30.38\n"
+
+    stockpile = parse_clipboard(text, ClipboardCodeMap({}))
+
+    assert stockpile is not None
+    assert stockpile.timestamp == datetime(2026, 6, 23, 16, 30, 38, tzinfo=UTC)
+
+
+def test_coordinates_that_are_not_finite_are_not_an_export() -> None:
+    """They cannot be sent as JSON, so the outputs would fail for good."""
+    text = f"Terminus - Town - Seaport - Logi - X: {'9' * 400} Y: 0.2,2026.06.23-16.30.38\n"
+
+    assert parse_clipboard(text, ClipboardCodeMap({})) is None

@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Catalog and icon database updated for the game version of December 17**, with its 19 new
   items, vehicles and ammunition.
+- **Every time is in UTC.** Screenshots used the time of the computer and `.sav` files UTC, with
+  nothing to tell them apart. What receives your webhooks will see the time of the screenshots
+  change. Images say it, and the `timestamp_datetime` column of Google Sheets is now a date
+  the sheet understands.
 - fs-assets 0.5.2 and fs-ocr 1.1.1.
 - The rest of the dependencies updated to their latest versions.
 
@@ -18,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catalog marked the rest as not cratable, so the database had no icon for their crates.
 - **Scanning the same screenshot always gives the same items.** One at the start of the list,
   usually Maintenance Supplies, was sometimes read as a tank (fs-ocr 1.1.1).
+- **Reserves copied from the game are reserves.** They were taken for public stockpiles: outputs
+  without public stockpiles did not receive them, and Google Sheets and images called them
+  "Public". The time of a copy was also wrong in Google Sheets outside UTC.
+- **A screenshot that waits to be sent is not lost** when another one of the same type and name
+  arrives, such as the public seaport of another town.
+- A stockpile that a webhook refuses (HTTP 400, 413 or 422) no longer holds back the ones after
+  it until the next start.
+- An output is not called when its filter leaves out everything.
 - A stockpile whose name was too long for a file name stopped the image output until the
   next start. Long names are cut in paths, and an image that cannot be saved no longer
   holds back the rest.

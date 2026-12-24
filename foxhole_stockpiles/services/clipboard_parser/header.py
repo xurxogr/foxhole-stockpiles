@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 
 from foxhole_stockpiles.models.clipboard_header import ClipboardHeader
 from foxhole_stockpiles.models.stockpile_coords import StockpileCoords
@@ -63,7 +63,8 @@ def _parse_header(line: str) -> ClipboardHeader | None:
 
     timestamp: datetime | None = None
     try:
-        timestamp = datetime.strptime(match.group("ts").strip(), _TIMESTAMP_FORMAT)
+        exported_at = datetime.strptime(match.group("ts").strip(), _TIMESTAMP_FORMAT)
+        timestamp = exported_at.replace(tzinfo=UTC)
     except ValueError:
         logger.debug("Could not parse clipboard timestamp: %r", match.group("ts"))
 

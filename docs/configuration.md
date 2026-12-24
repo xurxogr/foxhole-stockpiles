@@ -178,7 +178,7 @@ the values of each stockpile. In the window, the `?` button beside each of those
   `2025-01-24_14-30-52` and `{coords}` as `0.457745,0.664469`. A file with several stockpiles
   is named `multiple_stockpiles` by `{name}`, and its counts add up all of them. Values that
   could leave the folder or that Windows refuses in a name are made safe.
-- In a message, the date and time are those of the stockpile, `{timestamp}` is written as
+- In a message, the date and time are those of the stockpile, in UTC, `{timestamp}` is written as
   `2025-01-24 14:30`, `{coords}` as `X: 0.46 Y: 0.66`, and `{type}` is in the language of the images.
 - `{stockpile_name}` and `{stockpile_type}` are the former names of `{name}` and `{type}`, and
   still work everywhere.

@@ -48,7 +48,9 @@ def _stockpile_name(stockpile: Stockpile) -> str:
 # What each column name of the configured row format writes.
 _CELL_VALUES: Final[dict[str, CellValue]] = {
     "timestamp": lambda stockpile, _item: stockpile.timestamp.timestamp(),
-    "timestamp_datetime": lambda stockpile, _item: str(stockpile.timestamp),
+    "timestamp_datetime": lambda stockpile, _item: stockpile.timestamp.strftime(
+        "%Y-%m-%d %H:%M:%S"
+    ),
     "structure_type": lambda stockpile, _item: stockpile.type,
     "region": lambda stockpile, _item: stockpile.hex,
     "structure_x": lambda stockpile, _item: stockpile.coords.x if stockpile.coords else 0,

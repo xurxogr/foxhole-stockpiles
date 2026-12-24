@@ -6,8 +6,13 @@ from pydantic import BaseModel, ConfigDict, Field
 class StockpileCoords(BaseModel):
     """Normalized map coordinates for a stockpile location."""
 
-    x: float = Field(description="Normalized X coordinate on the map (0.0 to 1.0)")
-    y: float = Field(description="Normalized Y coordinate on the map (0.0 to 1.0)")
+    # JSON has no way to write a number that is not finite.
+    x: float = Field(
+        description="Normalized X coordinate on the map (0.0 to 1.0)", allow_inf_nan=False
+    )
+    y: float = Field(
+        description="Normalized Y coordinate on the map (0.0 to 1.0)", allow_inf_nan=False
+    )
 
     def to_key(self) -> str:
         """Convert coordinates to a string key for comparison.

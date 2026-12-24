@@ -1,10 +1,17 @@
 """Stockpile model."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Self, cast
 
 import fs_sav
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_serializer,
+    field_validator,
+    model_validator,
+)
 
 from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.enums.stockpile_type import StockpileType
@@ -34,7 +41,10 @@ class Stockpile(BaseModel):
     )
     is_reserve: bool = Field(description="Whether this is a reserve stockpile", default=False)
     items: list[StockpileItem] = Field(description="List of items", default_factory=list)
-    timestamp: datetime = Field(description="last update datetime", default_factory=datetime.now)
+    timestamp: datetime = Field(
+        description="last update datetime, always in UTC",
+        default_factory=lambda: datetime.now(UTC),
+    )
     shard: str | None = Field(description="Shard name", default=None)
     ingame_timestamp: str | None = Field(description="In game timestamp", default=None)
     resolution: str | None = Field(description="Resolution of the screenshot", default=None)
@@ -98,6 +108,19 @@ class Stockpile(BaseModel):
             if self.is_reserve:
                 raise ValueError(f"{name} is not allowed on reserve stockpiles")
         return self
+
+    @field_validator("timestamp")
+    @classmethod
+    def convert_timestamp_to_utc(cls, value: datetime) -> datetime:
+        """Convert the timestamp to UTC, which one without a time zone already is.
+
+        Args:
+            value (datetime): The timestamp.
+
+        Returns:
+            datetime: The same instant in UTC.
+        """
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
     @field_serializer("timestamp")
     def serialize_timestamp(self, value: datetime) -> str:

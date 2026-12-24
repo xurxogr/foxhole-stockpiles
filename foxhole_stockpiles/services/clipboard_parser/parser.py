@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, Final
 
 from foxhole_stockpiles.enums.hex import Hex
 from foxhole_stockpiles.enums.item_faction import ItemFaction
+from foxhole_stockpiles.enums.stockpile_type import StockpileType
 from foxhole_stockpiles.models.catalog_code import CatalogCode
 from foxhole_stockpiles.models.clipboard_header import ClipboardHeader
 from foxhole_stockpiles.models.stockpile import Stockpile
@@ -22,6 +23,11 @@ from foxhole_stockpiles.services.clipboard_parser.items import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The name of the public stockpile of a structure, in the languages of the game.
+_PUBLIC_NAMES: Final[frozenset[str]] = frozenset(
+    {"public", "público", "öffentlich", "общий", "публичный", "公共"}
+)
 
 
 def parse_clipboard(text: str | None, code_map: ClipboardCodeMap) -> Stockpile | None:
@@ -138,6 +144,19 @@ def _vote_faction(resolved: list[tuple[list[CatalogCode], bool, int]]) -> ItemFa
     return _infer_faction(votes)
 
 
+def _is_reserve(header: ClipboardHeader) -> bool:
+    """Tell whether an export is of a reserve, which the game only says with its name.
+
+    Args:
+        header (ClipboardHeader): The header of the export.
+
+    Returns:
+        bool: Whether players gave it its name, in a structure that can hold reserves.
+    """
+    name = header.name.strip().casefold()
+    return StockpileType.has_reserves(header.type) and bool(name) and name not in _PUBLIC_NAMES
+
+
 def _build_stockpile(
     header: ClipboardHeader, items: list[StockpileItem], faction: ItemFaction
 ) -> Stockpile:
@@ -168,6 +187,7 @@ def _build_stockpile(
         "hex": hex_name,
         "coords": header.coords,
         "town": header.town or None,
+        "is_reserve": _is_reserve(header),
         "items": items,
     }
     if header.timestamp is not None:

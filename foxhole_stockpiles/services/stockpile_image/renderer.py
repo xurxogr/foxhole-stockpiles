@@ -262,7 +262,7 @@ class StockpileImageRenderer:
         """
         parts = [
             self._labels.total(total_quantity(stockpile)),
-            stockpile.timestamp.strftime("%Y-%m-%d %H:%M"),
+            stockpile.timestamp.strftime("%Y-%m-%d %H:%M UTC"),
             page_label,
         ]
         self._text(
