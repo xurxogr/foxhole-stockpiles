@@ -605,7 +605,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fs-assets", specifier = ">=0.5.2" },
-    { name = "fs-ocr", specifier = ">=1.1.0" },
+    { name = "fs-ocr", specifier = ">=1.1.1" },
     { name = "fs-sav", specifier = ">=0.4.1" },
     { name = "google-api-python-client", specifier = ">=2.201.0" },
     { name = "google-auth-httplib2", specifier = ">=0.4.4" },
@@ -647,13 +647,13 @@ wheels = [
 
 [[package]]
 name = "fs-ocr"
-version = "1.1.0"
+version = "1.1.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/c3/37/1095aacad0d41064586b7727e37162d9979d0fbbb59768fdbe4539c5243f/fs_ocr-1.1.0.tar.gz", hash = "sha256:c3b7dab0bcc6c7626c5aca5ddc337311fb5b23aa4987d2f57ec1324df70920d3", size = 9535150, upload-time = "2026-06-23T00:39:06.068Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/3e/0bcdf14cc7d0d6a9636e218dd8572eb16d6b379d1366be74c7499918e984/fs_ocr-1.1.1.tar.gz", hash = "sha256:8e23ccfdf7a7e29a3c43c0ff767090362e2a6d94eca9c6b24ea87b0aca48d0fc", size = 9534898, upload-time = "2026-12-24T00:50:48.953Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/28/76/028551b51b0fe560b2e55a22f856fe1dd4f63ef6db1e45357328321350c1/fs_ocr-1.1.0-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:9650d5e773967ee945abf9edcce498f260af4624a5f9ba167adec1e50b49a538", size = 12922168, upload-time = "2026-06-23T00:38:57.51Z" },
-    { url = "https://files.pythonhosted.org/packages/53/32/7e793edc7b0436a7ef665e2c3594a63ff6218a350b84595cafdd7987f624/fs_ocr-1.1.0-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:5d77a366b346f61df451d2058f1d538cf9d1f501a9f46024d68647ffc16ed62b", size = 13671739, upload-time = "2026-06-23T00:39:00.254Z" },
-    { url = "https://files.pythonhosted.org/packages/ed/85/7b40a2c2905584aadcb0e5cb88c74bc6d405334e59e1d55f2393d82e238f/fs_ocr-1.1.0-cp310-abi3-win_amd64.whl", hash = "sha256:600c1e45837a2b7117f43fb5d044596dc60799264c8daca543007c3d4ac48831", size = 14641128, upload-time = "2026-06-23T00:39:03.232Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/f8/a425c85e3335eacad089ec3d60fb44d341f1ebd948365e135150591590d9/fs_ocr-1.1.1-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:6910b23c5e2ed351385523d0d18beb5b507860cf2115d92a2ddac6985648a9c4", size = 14021855, upload-time = "2026-12-24T00:50:40.893Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/57/711af7e16f96ebf46911f543e282179c486a6fc2a059ff116fbdba01f235/fs_ocr-1.1.1-cp310-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:2f67d75ee29c16eabd54e978f924eb6e01f95b62e21bc2a7795fc25265fa4a7e", size = 14854451, upload-time = "2026-12-24T00:50:43.858Z" },
+    { url = "https://files.pythonhosted.org/packages/81/b9/d7c6e179e3aea98650796ed7b49dafd01816d6c23cba44d89fc5bf9746c2/fs_ocr-1.1.1-cp310-abi3-win_amd64.whl", hash = "sha256:d504f655f641713ab087cc5636227f129a41e2e0b7fcfe25ee597849adb80fa0", size = 16126793, upload-time = "2026-12-24T00:50:46.513Z" },
 ]
 
 [[package]]

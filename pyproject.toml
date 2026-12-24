@@ -45,7 +45,7 @@ dependencies = [
     # SAV file parsing (Rust implementation)
     "fs-sav>=0.4.1",
     # OCR engine (Rust implementation)
-    "fs-ocr>=1.1.0",
+    "fs-ocr>=1.1.1",
     # Game asset tools: catalog and icon-template database (Rust implementation)
     "fs-assets>=0.5.2",
 ]
