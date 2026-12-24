@@ -18,7 +18,7 @@ Source of truth: `pyproject.toml`. Python **3.12+**.
 | **pywinctl** | **0.4.1** | **window detection (find the Foxhole window); Windows-only `capture` extra** |
 | **pynput** | **1.8.2** | **global capture hotkey; Windows-only `capture` extra** |
 | **fs-ocr** | 1.1.1 | external Rust OCR engine (replaces in-repo `fs_ocr`) |
-| **fs-sav** | 0.4.1 | Rust `.sav` parser |
+| **fs-sav** | 0.4.2 | Rust `.sav` parser |
 | **fs-assets** | 0.5.2 | Rust game-asset tools: catalog + icon-template DB (CLI `fs-assets`; backs the `fs_tools` GUI) |
 | google-api-python-client | 2.204.1 | Google Sheets output handler |
 | google-auth-httplib2 | 0.4.4 | Google auth transport |
@@ -36,7 +36,7 @@ into the `fs-ocr` Rust engine), `discord-webhook` (notifications stack dropped).
 
 - **fs-ocr** (PyPI `fs-ocr>=1.1.1`) — the OCR engine. `StockpileScanner`,
   `ScanConfig`, `Stockpile`, `StockpileItem`. Backs `services/scanner.py`.
-- **fs-sav** (PyPI `fs-sav>=0.4.1`) — backs `services/sav_parser.py`.
+- **fs-sav** (PyPI `fs-sav>=0.4.2`) — backs `services/sav_parser.py`.
 - **fs-assets** (PyPI `fs-assets>=0.5.2`) — reads the game `.pak` directly to
   build the catalog (`build_catalog`) and the icon-template DB (`add_mod`,
   `modify_icon`, `read_templates`, `database_statistics`, `pak_coverage`).

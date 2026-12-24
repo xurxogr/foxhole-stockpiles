@@ -43,7 +43,7 @@ dependencies = [
     # CLI framework for fs-ocr
     "typer>=0.29.5",
     # SAV file parsing (Rust implementation)
-    "fs-sav>=0.4.1",
+    "fs-sav>=0.4.2",
     # OCR engine (Rust implementation)
     "fs-ocr>=1.1.1",
     # Game asset tools: catalog and icon-template database (Rust implementation)

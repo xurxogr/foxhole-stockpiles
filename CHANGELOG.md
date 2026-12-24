@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nothing to tell them apart. What receives your webhooks will see the time of the screenshots
   change. Images say it, and the `timestamp_datetime` column of Google Sheets is now a date
   the sheet understands.
-- fs-assets 0.5.2 and fs-ocr 1.1.1.
+- fs-assets 0.5.2, fs-ocr 1.1.1 and fs-sav 0.4.2.
 - The rest of the dependencies updated to their latest versions.
 
 ### Fixed
