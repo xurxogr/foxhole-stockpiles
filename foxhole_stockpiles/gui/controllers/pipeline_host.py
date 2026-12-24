@@ -30,6 +30,16 @@ class PipelineHost(Protocol):
         """
         ...
 
+    def on_output_failure(self, name: str, error: str, pending: int) -> None:
+        """Show that an output failed.
+
+        Args:
+            name (str): The name of the output.
+            error (str): Why it failed, or empty if its response says it.
+            pending (int): How many stockpiles it still has to receive.
+        """
+        ...
+
     def refresh_controls(self) -> None:
         """Refresh the status labels and the start/stop control."""
         ...

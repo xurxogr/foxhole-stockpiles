@@ -23,7 +23,11 @@
     "get_started": "尚未设置任何方法 — 打开 设置 → 输入 来设置 截图、剪贴板 或 SAV。",
     "hotkeys_unavailable": "全局热键仅在 Windows 版本中可用，因此无法在此使用设置中的按键。请改用“文件”菜单或监控模式。",
     "feed_placeholder": "活动将显示在此处…",
-    "output_response": "输出：{text}"
+    "output_response": "输出：{text}",
+    "hotkey_unusable": "⚠ 无法使用按键 {hotkey}；请在设置 → 输入中选择其他按键",
+    "start_error": "⚠ 无法启动：{error}",
+    "output_error": "⚠ 输出 {name} 失败：{error}",
+    "output_pending": "⚠ 输出 {name}：{count} 个库存未送达，将随下次发送重试"
   },
   "common": {
     "download": "下载",
@@ -179,7 +183,8 @@
     "screenshots_folder": "截图文件夹：",
     "screenshots_folder_tooltip": "自动保存已处理截图的可选文件夹。\n\n设置后，扫描的图像将保存到按日期命名的子文件夹（YYYY-MM-DD）\n格式：日期_时间_存储类型_名称_分辨率.png\n\n留空以禁用截图归档。",
     "screenshots_folder_placeholder": "可选：保存截图的文件夹",
-    "select_screenshots": "选择截图目录"
+    "select_screenshots": "选择截图目录",
+    "press_key_unusable": "{hotkey} 无法用于捕获。请按其他键（按 Esc 取消）。"
   },
   "output_tab": {
     "description": "配置扫描结果的输出处理器。\n您可以添加多个处理器将结果发送到不同的目的地。",

@@ -23,7 +23,11 @@
     "get_started": "Noch keine Methode eingerichtet — öffne Einstellungen → Eingabe, um Screenshot, Zwischenablage oder SAV einzurichten.",
     "hotkeys_unavailable": "Globale Tastenkürzel funktionieren nur in der Windows-Version, daher können die Tasten aus den Einstellungen hier nicht verwendet werden. Verwenden Sie stattdessen das Menü Datei oder den Überwachungsmodus.",
     "feed_placeholder": "Aktivität erscheint hier…",
-    "output_response": "Ausgabe: {text}"
+    "output_response": "Ausgabe: {text}",
+    "hotkey_unusable": "⚠ Die Taste {hotkey} kann nicht verwendet werden; wählen Sie eine andere unter Einstellungen → Eingabe",
+    "start_error": "⚠ Start fehlgeschlagen: {error}",
+    "output_error": "⚠ Ausgabe {name} fehlgeschlagen: {error}",
+    "output_pending": "⚠ Ausgabe {name}: {count} Lager nicht zugestellt, sie gehen mit der nächsten Sendung erneut raus"
   },
   "common": {
     "download": "Herunterladen",
@@ -179,7 +183,8 @@
     "screenshots_folder": "Screenshots-Ordner:",
     "screenshots_folder_tooltip": "Optionaler Ordner zum automatischen Speichern verarbeiteter Screenshots.\n\nWenn gesetzt, werden gescannte Bilder in täglichen Unterordnern (YYYY-MM-DD)\nmit Format: Datum_Zeit_Lagertyp_Name_Auflösung.png gespeichert\n\nLeer lassen um Screenshot-Archivierung zu deaktivieren.",
     "screenshots_folder_placeholder": "Optional: Ordner zum Speichern von Screenshots",
-    "select_screenshots": "Screenshots-Verzeichnis auswählen"
+    "select_screenshots": "Screenshots-Verzeichnis auswählen",
+    "press_key_unusable": "{hotkey} kann nicht für die Aufnahme verwendet werden. Drücken Sie eine andere Taste (Esc zum Abbrechen)."
   },
   "output_tab": {
     "description": "Konfigurieren Sie Ausgabe-Handler für Scanergebnisse.\nSie können mehrere Handler hinzufügen um Ergebnisse an verschiedene Ziele zu senden.",

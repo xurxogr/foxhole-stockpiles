@@ -8,6 +8,7 @@ dialogs.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any, cast
 from unittest.mock import MagicMock
@@ -50,6 +51,7 @@ def _m(name: str) -> MagicMock:
 class FakeScanWorker(QObject):
     """A scan worker with real Qt signals but a no-op thread lifecycle."""
 
+    finished = Signal()
     scan_finished = Signal(object)
     output_response = Signal(object)
     scan_error = Signal(str)
@@ -245,10 +247,13 @@ class TestButtonStatesAndRefresh:
         assert panel.start_stop_button.isEnabled()
         assert panel.ocr_status.text() == settings.scanner.capture_key
 
-    def test_refresh_db_info_resets_services(self, panel: cp.CapturePanel) -> None:
-        """refresh_db_info drops cached services."""
+    def test_refresh_db_info_resets_services(
+        self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """refresh_db_info drops the services built with other settings."""
         panel.ocr_pipeline._service = MagicMock()
         panel.clip_pipeline._service = MagicMock()
+        _use_settings(monkeypatch, _configured(tmp_path))
         panel.refresh_db_info()
         assert panel.ocr_pipeline._service is None
         assert panel.clip_pipeline._service is None
@@ -421,8 +426,8 @@ class TestSav:
     def test_sav_handlers(self, panel: cp.CapturePanel) -> None:
         """SAV callback handlers run without error."""
         panel.sav_pipeline._on_error("boom")
-        panel.sav_pipeline._on_scan_finished(True)
-        panel.sav_pipeline._on_monitor_finished(True)
+        panel.sav_pipeline._on_scan_finished()
+        panel.sav_pipeline._on_monitor_finished()
 
     def test_apply_sav_mode_monitor(
         self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -473,8 +478,8 @@ class TestClip:
     def test_clip_handlers(self, panel: cp.CapturePanel) -> None:
         """Clipboard callback handlers run without error."""
         panel.clip_pipeline._on_error("boom")
-        panel.clip_pipeline._on_scan_finished(True)
-        panel.clip_pipeline._on_monitor_finished(True)
+        panel.clip_pipeline._on_scan_finished()
+        panel.clip_pipeline._on_monitor_finished()
         panel.clip_pipeline._on_stockpile_found(None)
         panel.clip_pipeline._on_stockpile_found(Stockpile())
 
@@ -537,8 +542,10 @@ class TestEdgeCases:
         worker = MagicMock()
         worker.isRunning.return_value = True
         panel.sav_pipeline._monitor_worker = worker
+        panel.sav_pipeline.monitoring = True
         panel.sav_pipeline.start_monitor()
-        assert panel.sav_pipeline.monitoring is False
+        assert panel.sav_pipeline._monitor_worker is worker
+        assert panel.sav_pipeline._restart_monitor is False
 
     def test_clip_capture_triggered_already_running(self, panel: cp.CapturePanel) -> None:
         """A clipboard scan already in progress ignores the hotkey."""
@@ -553,8 +560,10 @@ class TestEdgeCases:
         worker = MagicMock()
         worker.isRunning.return_value = True
         panel.clip_pipeline._monitor_worker = worker
+        panel.clip_pipeline.monitoring = True
         panel.clip_pipeline.start_monitor()
-        assert panel.clip_pipeline.monitoring is False
+        assert panel.clip_pipeline._monitor_worker is worker
+        assert panel.clip_pipeline._restart_monitor is False
 
     def test_start_sav_monitor_output_error(
         self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -659,6 +668,7 @@ class TestRemainingBranches:
         assert panel.ocr_pipeline._capture_busy is True
         worker = panel.ocr_pipeline._workers[0]
         worker.scan_finished.emit(Stockpile())
+        worker.finished.emit()
         assert panel.ocr_pipeline._capture_busy is False
         assert panel.ocr_pipeline._workers == []
 
@@ -671,6 +681,7 @@ class TestRemainingBranches:
         panel.ocr_pipeline.process_screenshot("shot.png")
         worker = panel.ocr_pipeline._workers[0]
         worker.scan_error.emit("boom")
+        worker.finished.emit()
         assert panel.ocr_pipeline._workers == []
 
     # ---- SAV ----
@@ -729,8 +740,9 @@ class TestRemainingBranches:
         self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """The single button starts SAV monitoring in monitor mode."""
-        _use_settings(monkeypatch, _configured(tmp_path))
-        panel.sav_pipeline.mode = CaptureMode.MONITOR
+        settings = _configured(tmp_path)
+        settings.sav_processing.mode = CaptureMode.MONITOR
+        _use_settings(monkeypatch, settings)
         panel.toggle_all()
         assert panel.sav_pipeline.monitoring is True
 
@@ -747,7 +759,7 @@ class TestRemainingBranches:
     def test_toggle_sav_monitor_stop(self, panel: cp.CapturePanel) -> None:
         """Toggling while monitoring stops the SAV monitor."""
         panel.sav_pipeline.monitoring = True
-        panel.sav_pipeline.toggle_monitor()
+        panel.sav_pipeline.stop_monitor()
         assert panel.sav_pipeline.monitoring is False
 
     def test_start_sav_monitor_validation_error(self, panel: cp.CapturePanel) -> None:
@@ -764,7 +776,7 @@ class TestRemainingBranches:
     def test_on_sav_monitor_finished_other_sender(self, panel: cp.CapturePanel) -> None:
         """A finished signal from a different worker is ignored."""
         panel.sav_pipeline._monitor_worker = MagicMock()
-        panel.sav_pipeline._on_monitor_finished(True)  # sender() is None, not the worker
+        panel.sav_pipeline._on_monitor_finished()  # sender() is None, not the worker
         assert panel.sav_pipeline._monitor_worker is not None
 
     # ---- clipboard ----
@@ -797,15 +809,16 @@ class TestRemainingBranches:
         self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """The single button starts clipboard monitoring in monitor mode."""
-        _use_settings(monkeypatch, _configured(tmp_path))
-        panel.clip_pipeline.mode = CaptureMode.MONITOR
+        settings = _configured(tmp_path)
+        settings.clipboard.mode = CaptureMode.MONITOR
+        _use_settings(monkeypatch, settings)
         panel.toggle_all()
         assert panel.clip_pipeline.monitoring is True
 
     def test_toggle_clip_monitor_stop(self, panel: cp.CapturePanel) -> None:
         """Toggling while monitoring stops the clipboard monitor."""
         panel.clip_pipeline.monitoring = True
-        panel.clip_pipeline.toggle_monitor()
+        panel.clip_pipeline.stop_monitor()
         assert panel.clip_pipeline.monitoring is False
 
     def test_on_clip_capture_triggered_no_service(self, panel: cp.CapturePanel) -> None:
@@ -841,7 +854,7 @@ class TestRemainingBranches:
     def test_on_clip_monitor_finished_other_sender(self, panel: cp.CapturePanel) -> None:
         """A finished signal from a different clipboard worker is ignored."""
         panel.clip_pipeline._monitor_worker = MagicMock()
-        panel.clip_pipeline._on_monitor_finished(True)
+        panel.clip_pipeline._on_monitor_finished()
         assert panel.clip_pipeline._monitor_worker is not None
 
 
@@ -877,3 +890,80 @@ class TestHotkeysUnavailableHint:
         panel._maybe_prompt_setup()
 
         assert t("activity.get_started") in panel.activity_feed.toPlainText()
+
+
+class TestSettingsChangedWhileRunning:
+    """Closing the settings window applies them to what is running."""
+
+    def test_nothing_changed_keeps_the_services(self, panel: cp.CapturePanel) -> None:
+        """They hold what an output still has to receive."""
+        service = MagicMock()
+        panel.ocr_pipeline._service = service
+        panel.clip_pipeline._service = service
+
+        panel.refresh_db_info()
+
+        assert panel.ocr_pipeline._service is service
+        assert panel.clip_pipeline._service is service
+
+    def test_a_new_key_replaces_the_one_in_use(
+        self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """The old key used to go on until the user stopped and started."""
+        settings = _configured(tmp_path)
+        _use_settings(monkeypatch, settings)
+        panel.toggle_all()
+        first = panel._hotkey_listener
+        assert first is not None
+
+        settings.scanner.capture_key = "F8"
+        panel.refresh_db_info()
+
+        cast(MagicMock, first).stop.assert_called_once_with()
+        assert panel.capturing is True
+        assert "F8" in [key for key, _ in _m("HotkeyListener").call_args.args[0]]
+
+    def test_a_replaced_database_is_loaded(
+        self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """fs-tools can build it again at the same path."""
+        settings = _configured(tmp_path)
+        _use_settings(monkeypatch, settings)
+        panel.refresh_db_info()
+        panel.ocr_pipeline._service = MagicMock()
+
+        os.utime(tmp_path / "db.h5", (1, 1))
+        panel.refresh_db_info()
+
+        assert panel.ocr_pipeline._service is None
+
+    def test_a_key_that_cannot_be_used_does_not_stop_the_others(
+        self, panel: cp.CapturePanel, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """The feed names it, and the rest of the methods start."""
+        settings = _configured(tmp_path)
+        settings.scanner.capture_key = "Num+5"
+        _use_settings(monkeypatch, settings)
+
+        panel.toggle_all()
+
+        assert panel.capturing is False
+        assert panel.sav_pipeline.listening is True
+        assert t("activity.hotkey_unusable", hotkey="Num+5") in panel.activity_feed.toPlainText()
+
+
+class TestFailuresAreShown:
+    """What goes wrong reaches the feed and not only the log."""
+
+    def test_the_scanner_that_does_not_start(self, panel: cp.CapturePanel) -> None:
+        """The hotkey used to do nothing."""
+        _m("LocalScanService").side_effect = RuntimeError("no db")
+        panel.ocr_pipeline.on_capture_triggered()
+        assert "no db" in panel.activity_feed.toPlainText()
+
+    def test_an_output_that_fails(self, panel: cp.CapturePanel) -> None:
+        """The reason and what is pending are shown."""
+        panel.ocr_pipeline.output_failed.emit("Discord", "timeout", 2)
+        text = panel.activity_feed.toPlainText()
+        assert t("activity.output_error", name="Discord", error="timeout") in text
+        assert t("activity.output_pending", name="Discord", count=2) in text

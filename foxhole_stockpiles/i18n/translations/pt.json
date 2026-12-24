@@ -23,7 +23,11 @@
     "get_started": "Ainda não há nenhum método configurado — abre Definições → Entrada para configurar Captura, Área de transferência ou SAV.",
     "hotkeys_unavailable": "As teclas globais só funcionam na versão Windows, por isso as das definições não podem ser usadas aqui. Use o menu Ficheiro ou o modo de monitorização.",
     "feed_placeholder": "A atividade aparecerá aqui…",
-    "output_response": "Saída: {text}"
+    "output_response": "Saída: {text}",
+    "hotkey_unusable": "⚠ A tecla {hotkey} não pode ser usada; escolha outra em Definições → Entrada",
+    "start_error": "⚠ Não foi possível iniciar: {error}",
+    "output_error": "⚠ A saída {name} falhou: {error}",
+    "output_pending": "⚠ Saída {name}: {count} armazém(ns) por entregar, seguem de novo no próximo envio"
   },
   "common": {
     "download": "Descarregar",
@@ -179,7 +183,8 @@
     "screenshots_folder": "Pasta de capturas:",
     "screenshots_folder_tooltip": "Pasta opcional para guardar automaticamente capturas processadas.\n\nQuando definido, as imagens digitalizadas são guardadas em subpastas diárias (AAAA-MM-DD)\ncom formato: Data_Hora_TipoArmazém_Nome_Resolução.png\n\nDeixe vazio para desativar o arquivo de capturas.",
     "screenshots_folder_placeholder": "Opcional: pasta para guardar capturas",
-    "select_screenshots": "Selecionar diretório de capturas"
+    "select_screenshots": "Selecionar diretório de capturas",
+    "press_key_unusable": "{hotkey} não pode ser usada para a captura. Prima outra tecla (Esc para cancelar)."
   },
   "output_tab": {
     "description": "Configure handlers de saída para resultados de digitalização.\nPode adicionar múltiplos handlers para enviar resultados para diferentes destinos.",

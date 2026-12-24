@@ -2,7 +2,7 @@
 
 import logging
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QFileDialog, QWidget
 
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 class OcrPipeline(QObject):
     """Capture the Foxhole window or read a file, and scan it in-process."""
 
+    output_failed = Signal(str, str, int)  # OnOutputFailure, from the thread of a worker
+
     def __init__(self, host: PipelineHost, parent: QWidget) -> None:
         """Initialize the OCR pipeline.
 
@@ -32,7 +34,9 @@ class OcrPipeline(QObject):
         self._parent = parent
         self._service: LocalScanService | None = None
         self._capture_busy = False
+        self._capture_worker: LocalScanWorker | None = None
         self._workers: list[LocalScanWorker] = []
+        self.output_failed.connect(host.on_output_failure)
 
     def reset_service(self) -> None:
         """Drop the cached service so it is rebuilt from the current settings."""
@@ -55,9 +59,12 @@ class OcrPipeline(QObject):
             return self._service
 
         try:
-            self._service = LocalScanService(AppSettings())
+            self._service = LocalScanService(
+                AppSettings(), on_output_failure=self.output_failed.emit
+            )
         except Exception as e:  # noqa: BLE001 - surface config/DB errors in the log
             logger.error("Cannot initialize scanner: %s", e)
+            self._host.feed(t("activity.scan_error", error=str(e)))
             return None
         return self._service
 
@@ -99,7 +106,7 @@ class OcrPipeline(QObject):
         """
         service = self._get_service()
         if service is None:
-            logger.error(t("server_panel.errors.cannot_scan"))
+            self._host.feed(t("server_panel.errors.cannot_scan"))
             return
 
         worker = LocalScanWorker(service, filepath=filepath)
@@ -117,16 +124,20 @@ class OcrPipeline(QObject):
         worker.output_response.connect(self._host.on_output_response)
         worker.scan_error.connect(self._on_scan_error)
 
-        def _done() -> None:
-            if mark_capture:
-                self._capture_busy = False
-            if worker in self._workers:
-                self._workers.remove(worker)
-
-        worker.scan_finished.connect(lambda _stockpile: _done())
-        worker.scan_error.connect(lambda _msg: _done())
-        self._workers.append(worker)
+        # The one of QThread: dropping the worker before its thread ends would crash.
+        worker.finished.connect(self._on_worker_finished)
+        if mark_capture:
+            self._capture_worker = worker
+        self._workers = [*self._workers, worker]
         worker.start()
+
+    def _on_worker_finished(self) -> None:
+        """Forget a scan worker once its thread ended."""
+        finished = self.sender()
+        self._workers = [worker for worker in self._workers if worker is not finished]
+        if finished is self._capture_worker:
+            self._capture_worker = None
+            self._capture_busy = False
 
     def _on_scan_finished(self, stockpile: Stockpile) -> None:
         """Log a short summary when a scan completes.

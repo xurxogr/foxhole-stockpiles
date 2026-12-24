@@ -371,3 +371,24 @@ async def test_a_handler_is_not_called_when_its_filter_leaves_nothing() -> None:
     await coordinator.handle_output([_stockpile("a")])
 
     assert handler.batches == []
+
+
+@pytest.mark.asyncio
+async def test_every_output_that_fails_is_reported() -> None:
+    """Only the first response reaches the user, so the others would fail in silence."""
+    failures: list[tuple[str, str, int]] = []
+    coordinator = _coordinator(
+        _webhook_handler(lambda _request: httpx.Response(500)),
+        _FakeHandler(fails_with="raise"),
+        _webhook_handler(lambda _request: httpx.Response(422)),
+        _FakeHandler(),
+    )
+    coordinator._on_failure = lambda *failure: failures.append(failure)
+
+    await coordinator.handle_output([_stockpile("a")])
+
+    assert failures == [
+        ("handler0", "", 1),
+        ("handler1", "boom", 1),
+        ("handler2", "HTTP 422 error from server", 0),
+    ]

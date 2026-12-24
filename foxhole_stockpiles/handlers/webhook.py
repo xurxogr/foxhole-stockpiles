@@ -43,6 +43,7 @@ class WebhookOutputHandler(BaseOutputDestinationHandler):
             list[str]: The webhook response message(s).
         """
         self._undelivered = []
+        self.failure = ""
         if not self._url:
             return ["URL not configured"]
 
@@ -80,10 +81,12 @@ class WebhookOutputHandler(BaseOutputDestinationHandler):
             payload=stockpiles_to_json_payload(stockpiles), token=token
         )
         if self._webhook_connector.refused:
+            self.failure = "; ".join(response)
             self.logger.error(
                 "The webhook refused %d stockpile(s): %s", len(stockpiles), "; ".join(response)
             )
         elif not self._webhook_connector.delivered:
+            self.failure = "; ".join(response)
             self._undelivered = [*self._undelivered, *stockpiles]
         return response
 

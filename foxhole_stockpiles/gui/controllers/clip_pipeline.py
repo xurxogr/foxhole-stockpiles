@@ -17,6 +17,7 @@ from foxhole_stockpiles.services.clipboard_scan import (
     ClipboardScanService,
     build_clipboard_scan_service,
 )
+from foxhole_stockpiles.services.output_coordinator import OutputCoordinator
 
 logger = logging.getLogger(__name__)
 
@@ -65,9 +66,14 @@ class ClipPipeline(MonitorPipeline):
             return self._service
 
         try:
-            self._service = build_clipboard_scan_service(AppSettings())
+            settings = AppSettings()
+            coordinator = OutputCoordinator(settings.output, on_failure=self.output_failed.emit)
+            self._service = build_clipboard_scan_service(
+                settings=settings, output_coordinator=coordinator
+            )
         except Exception as e:  # noqa: BLE001 - surface config/catalog errors in the log
             logger.error("Cannot initialize clipboard scanner: %s", e)
+            self._host.feed(t("activity.clip_error", error=str(e)))
             return None
         return self._service
 
@@ -87,8 +93,7 @@ class ClipPipeline(MonitorPipeline):
 
     def start_monitor(self) -> None:
         """Start auto-polling the clipboard for new stockpile exports."""
-        if self._monitor_running():
-            logger.warning("Cannot start monitor: previous clipboard monitor still stopping")
+        if self._start_when_stopped():
             return
 
         service = self._get_service()

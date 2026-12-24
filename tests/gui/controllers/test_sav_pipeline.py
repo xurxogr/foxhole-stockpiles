@@ -56,3 +56,34 @@ def test_real_monitor_thread_reports_back_on_the_gui_thread(
 
     assert host.refresh_controls.call_count >= 3
     assert host.feed.call_count == 2
+
+
+def test_a_monitor_asked_to_start_while_the_previous_one_stops_does_start(
+    qtbot: Any, pipeline: tuple[SavPipeline, MagicMock]
+) -> None:
+    """Changing the settings stops it and starts it at once."""
+    sav, _host = pipeline
+    with patch("foxhole_stockpiles.services.savefile_processor.parse_save", return_value=[]):
+        sav.start_monitor()
+        first = sav._monitor_worker
+        sav.stop_monitor()
+        sav.start_monitor()
+        assert sav.monitoring is True
+
+        qtbot.waitUntil(lambda: sav._monitor_worker not in (None, first), timeout=5000)
+        assert sav.monitoring is True
+        sav.stop_monitor()
+        qtbot.waitUntil(lambda: sav._monitor_worker is None, timeout=5000)
+
+
+def test_a_monitor_with_a_long_interval_stops_at_once(
+    qtbot: Any, pipeline: tuple[SavPipeline, MagicMock]
+) -> None:
+    """Quitting used to destroy the thread while it waited for the next poll."""
+    sav, _host = pipeline
+    sav_pipeline.AppSettings().sav_processing.poll_interval = 60
+    with patch("foxhole_stockpiles.services.savefile_processor.parse_save", return_value=[]):
+        sav.start_monitor()
+        qtbot.wait(150)
+        sav.stop_monitor()
+        qtbot.waitUntil(lambda: sav._monitor_worker is None, timeout=1500)

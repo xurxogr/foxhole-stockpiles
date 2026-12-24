@@ -23,7 +23,11 @@
     "get_started": "Aún no hay ningún método configurado — abre Ajustes → Entrada para configurar Captura, Portapapeles o SAV.",
     "hotkeys_unavailable": "Las teclas globales solo funcionan en la versión de Windows, así que aquí no se pueden usar las de Ajustes. Usa el menú Archivo o el modo de monitorización.",
     "feed_placeholder": "La actividad aparecerá aquí…",
-    "output_response": "Salida: {text}"
+    "output_response": "Salida: {text}",
+    "hotkey_unusable": "⚠ La tecla {hotkey} no se puede usar; elija otra en Configuración → Entrada",
+    "start_error": "⚠ No se pudo iniciar: {error}",
+    "output_error": "⚠ La salida {name} ha fallado: {error}",
+    "output_pending": "⚠ Salida {name}: {count} almacén(es) sin entregar, irán de nuevo en el próximo envío"
   },
   "common": {
     "download": "Descargar",
@@ -179,7 +183,8 @@
     "screenshots_folder": "Carpeta de capturas:",
     "screenshots_folder_tooltip": "Carpeta opcional para guardar automáticamente capturas procesadas.\n\nCuando se establece, las imágenes escaneadas se guardan en subcarpetas diarias (YYYY-MM-DD)\ncon formato: Fecha_Hora_TipoAlmacén_Nombre_Resolución.png\n\nDeje vacío para deshabilitar el archivado de capturas.",
     "screenshots_folder_placeholder": "Opcional: carpeta para guardar capturas",
-    "select_screenshots": "Seleccionar directorio de capturas"
+    "select_screenshots": "Seleccionar directorio de capturas",
+    "press_key_unusable": "{hotkey} no se puede usar para la captura. Pulse otra tecla (Esc para cancelar)."
   },
   "output_tab": {
     "description": "Configure manejadores de salida para resultados de escaneo.\nPuede añadir múltiples manejadores para enviar resultados a diferentes destinos.",

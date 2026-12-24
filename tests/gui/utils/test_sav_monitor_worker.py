@@ -63,7 +63,7 @@ def _drive_monitor(
     """
     state = {"n": 0}
 
-    async def fake_sleep(_seconds: float) -> None:
+    async def fake_sleep(_running: Any, _seconds: float) -> None:
         state["n"] += 1
         if state["n"] in touch_on_polls:
             future = sav.stat().st_mtime + 1000
@@ -77,7 +77,7 @@ def _drive_monitor(
 
     with (
         patch("foxhole_stockpiles.services.savefile_processor.parse_save", parser),
-        patch("asyncio.sleep", fake_sleep),
+        patch("foxhole_stockpiles.services.savefile_processor.sleep_while", fake_sleep),
     ):
         asyncio.run(worker._run_monitor())
 

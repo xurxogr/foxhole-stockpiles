@@ -83,7 +83,7 @@ class SavPipeline(MonitorPipeline):
         try:
             sav_path = self._configured_sav_path()
         except ValueError as e:
-            logger.error("[SAV] %s", e)
+            self._on_error(str(e))
             return
         self._run_scan(sav_path)
 
@@ -98,9 +98,11 @@ class SavPipeline(MonitorPipeline):
             return
 
         try:
-            output_coordinator = OutputCoordinator(AppSettings().output)
+            output_coordinator = OutputCoordinator(
+                AppSettings().output, on_failure=self.output_failed.emit
+            )
         except Exception as e:  # noqa: BLE001 - surface config/output errors in the log
-            logger.error("[SAV] %s", t("server_panel.sav.error_output", error=str(e)))
+            self._on_error(t("server_panel.sav.error_output", error=str(e)))
             return
 
         logger.info("Starting SAV scan: %s", sav_path)
@@ -110,8 +112,7 @@ class SavPipeline(MonitorPipeline):
 
     def start_monitor(self) -> None:
         """Start auto-polling the configured .sav file for changes."""
-        if self._monitor_running():
-            logger.warning("Cannot start monitor: previous monitor still stopping")
+        if self._start_when_stopped():
             return
 
         try:
@@ -122,7 +123,9 @@ class SavPipeline(MonitorPipeline):
 
         try:
             settings = AppSettings()
-            output_coordinator = OutputCoordinator(settings.output)
+            output_coordinator = OutputCoordinator(
+                settings.output, on_failure=self.output_failed.emit
+            )
             poll_interval = settings.sav_processing.poll_interval
         except Exception as e:  # noqa: BLE001 - surface config/output errors to the user
             QMessageBox.critical(

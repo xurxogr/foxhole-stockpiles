@@ -57,3 +57,14 @@ def test_normal_key_captured(dialog: CaptureKeyDialog) -> None:
     dialog.keyPressEvent(_key_event(Qt.Key.Key_F3, Qt.KeyboardModifier.ControlModifier))
     assert dialog.key_text
     assert dialog.result() == QDialog.DialogCode.Accepted
+
+
+def test_a_key_that_cannot_be_used_is_not_accepted(dialog: CaptureKeyDialog) -> None:
+    """The dialog says so and waits for another one."""
+    dialog.keyPressEvent(_key_event(Qt.Key.Key_5, Qt.KeyboardModifier.KeypadModifier))
+
+    assert dialog.key_text is None
+    assert "Num+5" in dialog._label.text()
+
+    dialog.keyPressEvent(_key_event(Qt.Key.Key_PageUp))
+    assert dialog.key_text == "PgUp"

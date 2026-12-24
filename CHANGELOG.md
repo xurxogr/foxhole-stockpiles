@@ -34,6 +34,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The window of an output warns about a value that is not valid, such as a webhook address
   without `https://`, instead of closing and losing what was typed. Editing a CSV output keeps
   its `include_header`.
+- **Changing the settings applies them to what is running.** The old hotkeys, outputs and
+  monitors went on until you stopped and started. Closing the settings without changes no longer
+  forgets what an output still had to receive, and a database built again at the same path is
+  loaded.
+- **Hotkeys that looked armed and did nothing.** Page Up, Page Down, Insert, Delete, Return,
+  Print and media keys work, and also `+`. A key that cannot be used, such as the digits of the
+  keypad, is refused when you choose it. Two methods can share a key, and one bad key no longer
+  stops the rest.
+- The activity feed shows why a scan could not start and which outputs failed, which only the log
+  did.
+- Stopping a monitor, or quitting, does not wait for the next check of the file.
 - The interface tab of the settings opens in your language.
 - An output is not called when its filter leaves out everything.
 - A stockpile whose name was too long for a file name stopped the image output until the

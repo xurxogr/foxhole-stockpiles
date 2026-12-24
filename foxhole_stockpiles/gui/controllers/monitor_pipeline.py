@@ -2,7 +2,7 @@
 
 import logging
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QWidget
 
 from foxhole_stockpiles.enums.capture_mode import CaptureMode
@@ -15,7 +15,8 @@ from foxhole_stockpiles.i18n import t
 
 logger = logging.getLogger(__name__)
 
-WORKER_WAIT_MS = 2000
+# How long to wait, when the application quits, for a send that is under way.
+WORKER_WAIT_MS = 10_000
 
 
 class MonitorPipeline(QObject):
@@ -24,6 +25,8 @@ class MonitorPipeline(QObject):
     Subclasses set the class attributes below, read their mode from settings,
     and build their workers.
     """
+
+    output_failed = Signal(str, str, int)  # OnOutputFailure, from the thread of a worker
 
     _log_tag = ""
     _monitor_name = ""
@@ -48,6 +51,8 @@ class MonitorPipeline(QObject):
         self.monitoring = False
         self._scan_worker: SavScanWorker | ClipboardScanWorker | None = None
         self._monitor_worker: SavMonitorWorker | ClipboardMonitorWorker | None = None
+        self._restart_monitor = False
+        self.output_failed.connect(host.on_output_failure)
 
     def _read_mode(self) -> CaptureMode:
         """Read the configured mode from settings.
@@ -103,13 +108,6 @@ class MonitorPipeline(QObject):
             self.listening = False
             self._host.feed(t(self._disarmed_key))
 
-    def toggle_monitor(self) -> None:
-        """Toggle monitoring on/off (monitor mode)."""
-        if self.monitoring:
-            self.stop_monitor()
-        else:
-            self.start_monitor()
-
     def stop_monitor(self) -> None:
         """Stop polling for changes."""
         if self._monitor_worker:
@@ -117,12 +115,14 @@ class MonitorPipeline(QObject):
             self._monitor_worker.stop()
 
         self.monitoring = False
+        self._restart_monitor = False
         self._host.refresh_controls()
         self._host.feed(t(self._monitor_stopped_key))
 
     def shutdown(self) -> None:
         """Stop the workers and wait for them."""
         self.listening = False
+        self._restart_monitor = False
 
         if self._monitor_worker and self._monitor_worker.isRunning():
             self._monitor_worker.stop()
@@ -147,6 +147,22 @@ class MonitorPipeline(QObject):
         """
         return self._monitor_worker is not None and self._monitor_worker.isRunning()
 
+    def _start_when_stopped(self) -> bool:
+        """Leave the start for later if the previous monitor is still stopping.
+
+        Returns:
+            bool: True if there is nothing to start now.
+        """
+        if not self._monitor_running():
+            return False
+        if self.monitoring:
+            return True
+        logger.info("The %s monitor starts once the previous one stops", self._monitor_name)
+        self._restart_monitor = True
+        self.monitoring = True
+        self._host.refresh_controls()
+        return True
+
     def _mark_monitoring(self) -> None:
         """Flag the monitor as running and report it."""
         self.monitoring = True
@@ -162,7 +178,8 @@ class MonitorPipeline(QObject):
         self._scan_worker = worker
         worker.error.connect(self._on_error)
         worker.output_response.connect(self._host.on_output_response)
-        worker.scan_finished.connect(self._on_scan_finished)
+        # The one of QThread: dropping the worker before its thread ends would crash.
+        worker.finished.connect(self._on_scan_finished)
         worker.start()
 
     def _launch_monitor(self, worker: SavMonitorWorker | ClipboardMonitorWorker) -> None:
@@ -174,27 +191,23 @@ class MonitorPipeline(QObject):
         self._monitor_worker = worker
         worker.error.connect(self._on_error)
         worker.output_response.connect(self._host.on_output_response)
-        worker.monitor_finished.connect(self._on_monitor_finished)
+        worker.finished.connect(self._on_monitor_finished)
         worker.start()
 
-    def _on_scan_finished(self, _success: bool) -> None:
-        """Forget the one-shot scan worker once it finished.
-
-        Args:
-            _success (bool): Whether the scan completed successfully (unused).
-        """
+    def _on_scan_finished(self) -> None:
+        """Forget the one-shot scan worker once its thread ended."""
         self._scan_worker = None
 
-    def _on_monitor_finished(self, _success: bool) -> None:
-        """Handle the monitor worker finishing.
-
-        Args:
-            _success (bool): Whether the monitor stopped normally (unused).
-        """
-        if self.sender() is self._monitor_worker:
-            self.monitoring = False
-            self._host.refresh_controls()
-            self._monitor_worker = None
+    def _on_monitor_finished(self) -> None:
+        """Forget the monitor once its thread ended, and start the next one if asked."""
+        if self.sender() is not self._monitor_worker:
+            return
+        self._monitor_worker = None
+        self.monitoring = False
+        if self._restart_monitor:
+            self._restart_monitor = False
+            self.start_monitor()
+        self._host.refresh_controls()
 
     def _on_error(self, error_msg: str) -> None:
         """Log and report a processing error.

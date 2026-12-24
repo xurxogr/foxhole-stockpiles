@@ -1,6 +1,7 @@
 """Output coordinator for managing multiple output handlers."""
 
 import logging
+from collections.abc import Callable
 from typing import Any
 
 from foxhole_stockpiles.core.settings.sections.output import (
@@ -29,6 +30,10 @@ from foxhole_stockpiles.services.stockpile_selection.selection import select_for
 # The response surfaced by the first return/webhook handler: a dict (return /
 # sheets), a list of messages (webhook), or None (console / file only).
 OutputResponse = dict[str, Any] | list[str] | None
+
+# Called with the name of a handler, why it failed (empty if the response already says it)
+# and how many stockpiles it still has to receive.
+OnOutputFailure = Callable[[str, str, int], None]
 
 
 def _sources_of(groups: list[StockpileGroup], undelivered: list[Stockpile]) -> list[Stockpile]:
@@ -70,13 +75,18 @@ def _pending_key(stockpile: Stockpile) -> str:
 class OutputCoordinator:
     """Coordinates output handling by delegating to multiple configured handlers."""
 
-    def __init__(self, output_settings: OutputSettings) -> None:
+    def __init__(
+        self, output_settings: OutputSettings, on_failure: OnOutputFailure | None = None
+    ) -> None:
         """Initialize output coordinator with output settings.
 
         Args:
             output_settings (OutputSettings): Output settings containing handler configurations
+            on_failure (OnOutputFailure | None): Called when a handler fails, from the
+                thread of ``handle_output``. The failures are always logged.
         """
         self.output_settings = output_settings
+        self._on_failure = on_failure
         self.logger = logging.getLogger(__name__)
         # By handler position, then stockpile key: what that handler still has to receive.
         self._undelivered: dict[int, dict[str, Stockpile]] = {}
@@ -149,7 +159,7 @@ class OutputCoordinator:
 
         for position, handler_config in enumerate(handlers):
             batch = self._batch_for(position=position, stockpiles=stockpiles)
-            handler_result, undelivered = await self._run_handler(
+            handler_result, undelivered, failure = await self._run_handler(
                 handler_config=handler_config, batch=batch, **kwargs
             )
             # First handler that returns data becomes the result of the send
@@ -162,12 +172,15 @@ class OutputCoordinator:
             self._track_delivery(
                 position=position, name=handler_config.name, undelivered=undelivered
             )
+            if self._on_failure is not None and (failure or undelivered):
+                shown = handler_result is not None and handler_result is result
+                self._on_failure(handler_config.name, "" if shown else failure, len(undelivered))
 
         return result
 
     async def _run_handler(
         self, handler_config: OutputHandlerConfig, batch: list[Stockpile], **kwargs: Any
-    ) -> tuple[OutputResponse, list[Stockpile]]:
+    ) -> tuple[OutputResponse, list[Stockpile], str]:
         """Give a batch to one handler; its failure must not block the rest.
 
         Args:
@@ -176,8 +189,8 @@ class OutputCoordinator:
             **kwargs: Additional handler-specific parameters.
 
         Returns:
-            tuple[OutputResponse, list[Stockpile]]: What the handler returned, and the
-                stockpiles that did not reach the destination.
+            tuple[OutputResponse, list[Stockpile], str]: What the handler returned, the
+                stockpiles that did not reach the destination, and why it failed.
         """
         self.logger.debug(
             "Processing handler '%s' (type: %s)",
@@ -189,22 +202,25 @@ class OutputCoordinator:
             groups = select_for_output(handler_config=handler_config, stockpiles=batch)
             if batch and not groups:
                 self.logger.debug("Handler '%s' leaves out the whole batch", handler_config.name)
-                return result, []
+                return result, [], ""
             handler = self._create_handler(handler_config)
         except Exception as e:  # noqa: BLE001 - one handler's failure must not block the rest
             self.logger.error("Handler '%s' could not be created: %s", handler_config.name, e)
-            return result, batch
+            return result, batch, str(e)
 
         drawn = [group.drawn for group in groups]
         undelivered = drawn
+        failure = ""
         try:
             result = await handler.handle(stockpiles=drawn, **kwargs)
             undelivered = handler.undelivered(drawn)
+            failure = handler.failure
         except Exception as e:  # noqa: BLE001 - one handler's failure must not block the rest
+            failure = str(e) or type(e).__name__
             self.logger.error("Handler '%s' failed: %s", handler_config.name, e)
         finally:
             await self._close_handler(handler=handler, name=handler_config.name)
-        return result, _sources_of(groups=groups, undelivered=undelivered)
+        return result, _sources_of(groups=groups, undelivered=undelivered), failure
 
     def _batch_for(self, position: int, stockpiles: list[Stockpile]) -> list[Stockpile]:
         """Add what a handler still has to receive to a new batch.

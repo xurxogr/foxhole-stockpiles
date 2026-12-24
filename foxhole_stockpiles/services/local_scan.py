@@ -21,7 +21,11 @@ from numpy.typing import NDArray
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
 from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.models.stockpile import Stockpile
-from foxhole_stockpiles.services.output_coordinator import OutputCoordinator, OutputResponse
+from foxhole_stockpiles.services.output_coordinator import (
+    OnOutputFailure,
+    OutputCoordinator,
+    OutputResponse,
+)
 from foxhole_stockpiles.services.scanner import build_scanner
 
 logger = logging.getLogger(__name__)
@@ -30,19 +34,25 @@ logger = logging.getLogger(__name__)
 class LocalScanService:
     """Scan images in-process and route results to the configured outputs."""
 
-    def __init__(self, settings: AppSettings) -> None:
+    def __init__(
+        self, settings: AppSettings, on_output_failure: OnOutputFailure | None = None
+    ) -> None:
         """Initialize the local scan service.
 
         Args:
             settings (AppSettings): Application settings providing the scanner and
                 output configuration.
+            on_output_failure (OnOutputFailure | None): Called when an output fails, from
+                the thread of the scan.
 
         Raises:
             ValueError: If ``scanner.database_path`` is not configured.
             FileNotFoundError: If the configured database file does not exist.
         """
         self._scanner = build_scanner(settings.scanner)
-        self._output_coordinator = OutputCoordinator(output_settings=settings.output)
+        self._output_coordinator = OutputCoordinator(
+            output_settings=settings.output, on_failure=on_output_failure
+        )
         # Each scan runs in its own thread, and the coordinator tracks what is pending.
         self._output_lock = threading.Lock()
 

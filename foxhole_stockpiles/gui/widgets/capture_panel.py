@@ -29,10 +29,16 @@ from foxhole_stockpiles.gui.controllers.clip_pipeline import ClipPipeline
 from foxhole_stockpiles.gui.controllers.ocr_pipeline import OcrPipeline
 from foxhole_stockpiles.gui.controllers.sav_pipeline import SavPipeline
 from foxhole_stockpiles.gui.utils.capture_availability import (
+    capture_fingerprint,
     catalog_available,
+    database_available,
     sav_file_available,
 )
-from foxhole_stockpiles.gui.utils.hotkey_listener import HotkeyListener, global_hotkeys_supported
+from foxhole_stockpiles.gui.utils.hotkey_listener import (
+    HotkeyListener,
+    global_hotkeys_supported,
+    to_global_hotkey,
+)
 from foxhole_stockpiles.i18n import on_language_changed, t
 
 logger = logging.getLogger(__name__)
@@ -67,6 +73,7 @@ class CapturePanel(QWidget):
         # Tracks whether the "no method configured" hint has been shown so it is
         # not repeated on every settings refresh while still unconfigured.
         self._get_started_shown = False
+        self._applied_settings = self._read_fingerprint()
 
         self.init_ui()
 
@@ -192,13 +199,47 @@ class CapturePanel(QWidget):
         return self.logs_group
 
     def refresh_db_info(self) -> None:
-        """Re-read settings and refresh button availability (rebuilds the scanner)."""
-        # Settings may have changed; drop the cached services so they rebuild.
+        """Apply the settings again, restarting what is running if they changed."""
+        was_active = self.is_active()
+        changed = self._apply_changed_settings()
+        self.refresh_controls()
+        self._maybe_prompt_setup()
+        if changed and was_active:
+            self._start_all()
+
+    def _apply_changed_settings(self) -> bool:
+        """Stop and set up again the input methods, only if their settings changed.
+
+        The services keep what an output still has to receive, which setting them up
+        again loses.
+
+        Returns:
+            bool: Whether the settings changed.
+        """
+        applied = self._read_fingerprint()
+        if applied is not None and applied == self._applied_settings:
+            return False
+        self._applied_settings = applied
+        if self.is_active():
+            self.stop_all()
         self.ocr_pipeline.reset_service()
         self.clip_pipeline.reset_service()
         self.sav_pipeline.apply_mode()
         self.clip_pipeline.apply_mode()
-        self._maybe_prompt_setup()
+        return True
+
+    @staticmethod
+    def _read_fingerprint() -> tuple[object, ...] | None:
+        """Identify the settings that are saved now.
+
+        Returns:
+            tuple[object, ...] | None: What identifies them, or None if they cannot be read.
+        """
+        try:
+            return capture_fingerprint(AppSettings())
+        except Exception as e:  # noqa: BLE001 - a broken file is reported where it is used
+            logger.warning("Could not read the settings: %s", e)
+            return None
 
     def is_active(self) -> bool:
         """Return whether any input method is currently running.
@@ -214,57 +255,67 @@ class CapturePanel(QWidget):
             or self.clip_pipeline.monitoring
         )
 
-    def _ocr_status_text(self, settings: AppSettings) -> str:
-        """Return the OCR (screenshot) status: its key, unavailable, or unset.
+    def _ocr_ready(self, settings: AppSettings) -> bool:
+        """Return whether screenshots can be captured.
 
         Args:
-            settings (AppSettings): The settings to read the OCR config from.
+            settings (AppSettings): The settings to evaluate.
 
         Returns:
-            str: The hotkey, an "unavailable" notice, or "not configured".
+            bool: True if there is a database and a key that works here.
         """
-        db_path = settings.scanner.database_path
-        db_valid = db_path is not None and db_path.exists()
-        if db_valid and settings.scanner.capture_key:
-            if self._hotkeys_available:
-                return settings.scanner.capture_key
-            return t("server_panel.status_unavailable")
-        return t("server_panel.status_not_configured")
+        return (
+            database_available(settings)
+            and bool(settings.scanner.capture_key)
+            and self._hotkeys_available
+        )
 
-    def _sav_status_text(self, settings: AppSettings) -> str:
-        """Return the SAV status: "monitoring", its key, unavailable, or unset.
+    def _sav_ready(self, settings: AppSettings) -> bool:
+        """Return whether the SAV method can run in its mode.
 
         Args:
-            settings (AppSettings): The settings to read the SAV config from.
+            settings (AppSettings): The settings to evaluate.
 
         Returns:
-            str: The configured-state descriptor for the SAV method.
+            bool: True if there is a file to monitor, or a key that works here.
         """
         if self.sav_pipeline.mode == CaptureMode.MONITOR:
-            if sav_file_available(settings):
-                return t("server_panel.status_monitoring")
-            return t("server_panel.status_not_configured")
-        key = settings.sav_processing.sav_capture_key
-        if key:
-            return key if self._hotkeys_available else t("server_panel.status_unavailable")
-        return t("server_panel.status_not_configured")
+            return sav_file_available(settings)
+        return bool(settings.sav_processing.sav_capture_key) and self._hotkeys_available
 
-    def _clip_status_text(self, settings: AppSettings) -> str:
-        """Return the clipboard status: "monitoring", its key, unavailable, or unset.
+    def _clip_ready(self, settings: AppSettings) -> bool:
+        """Return whether the clipboard method can run in its mode.
 
         Args:
-            settings (AppSettings): The settings to read the clipboard config from.
+            settings (AppSettings): The settings to evaluate.
 
         Returns:
-            str: The configured-state descriptor for the clipboard method.
+            bool: True if there is a catalog, and a key that works here unless it monitors.
         """
         if not catalog_available(settings):
-            return t("server_panel.status_not_configured")
+            return False
         if self.clip_pipeline.mode == CaptureMode.MONITOR:
-            return t("server_panel.status_monitoring")
-        key = settings.clipboard.clip_capture_key
-        if key:
-            return key if self._hotkeys_available else t("server_panel.status_unavailable")
+            return True
+        return bool(settings.clipboard.clip_capture_key) and self._hotkeys_available
+
+    @staticmethod
+    def _status_text(ready: bool, mode: CaptureMode, key: str | None, configured: bool) -> str:
+        """Describe the state of an input method.
+
+        Args:
+            ready (bool): Whether it can run.
+            mode (CaptureMode): Its mode.
+            key (str | None): Its hotkey, if it has one.
+            configured (bool): Whether the files it needs are set.
+
+        Returns:
+            str: Its key, "monitoring", "unavailable" or "not configured".
+        """
+        if ready:
+            monitors = mode == CaptureMode.MONITOR
+            return t("server_panel.status_monitoring") if monitors else str(key)
+        if configured and key and mode == CaptureMode.MANUAL:
+            return t("server_panel.status_unavailable")
         return t("server_panel.status_not_configured")
 
     def refresh_controls(self) -> None:
@@ -279,9 +330,30 @@ class CapturePanel(QWidget):
             settings = None
 
         if settings is not None:
-            self.ocr_status.setText(self._ocr_status_text(settings))
-            self.sav_status.setText(self._sav_status_text(settings))
-            self.clip_status.setText(self._clip_status_text(settings))
+            self.ocr_status.setText(
+                self._status_text(
+                    ready=self._ocr_ready(settings),
+                    mode=CaptureMode.MANUAL,
+                    key=settings.scanner.capture_key,
+                    configured=database_available(settings),
+                )
+            )
+            self.sav_status.setText(
+                self._status_text(
+                    ready=self._sav_ready(settings),
+                    mode=self.sav_pipeline.mode,
+                    key=settings.sav_processing.sav_capture_key,
+                    configured=True,
+                )
+            )
+            self.clip_status.setText(
+                self._status_text(
+                    ready=self._clip_ready(settings),
+                    mode=self.clip_pipeline.mode,
+                    key=settings.clipboard.clip_capture_key,
+                    configured=catalog_available(settings),
+                )
+            )
             any_usable = self._any_method_usable(settings)
         else:
             unset = t("server_panel.status_not_configured")
@@ -303,46 +375,52 @@ class CapturePanel(QWidget):
         else:
             self._start_all()
 
-    def _collect_bindings(
+    def _collect_hotkeys(
         self, settings: AppSettings
-    ) -> tuple[dict[str, Callable[[], None]], list[tuple[Callable[[str], None], str]]]:
-        """Collect hotkey bindings for every configured key-driven method.
+    ) -> list[tuple[str, Callable[[], None], Callable[[str], None]]]:
+        """Collect the hotkey of every configured key-driven method.
+
+        A key that cannot be used is reported, and does not stop the other methods.
 
         Args:
             settings (AppSettings): The current app settings.
 
         Returns:
-            tuple[dict[str, Callable[[], None]], list[tuple[Callable[[str], None], str]]]:
-                The hotkey-to-callback bindings for a single `HotkeyListener`, and
-                the matching (arm callback, key) pairs to call once it starts.
+            list[tuple[str, Callable[[], None], Callable[[str], None]]]: For each method,
+                its key, what the key calls, and what to call once it is listening.
         """
-        bindings: dict[str, Callable[[], None]] = {}
-        announce: list[tuple[Callable[[str], None], str]] = []
-
-        db_path = settings.scanner.database_path
-        db_valid = db_path is not None and db_path.exists()
-        if db_valid and settings.scanner.capture_key and self._hotkeys_available:
-            bindings[settings.scanner.capture_key] = self.capture_triggered.emit
-            announce.append((self._arm_capture, settings.scanner.capture_key))
-
-        if (
-            self.sav_pipeline.mode == CaptureMode.MANUAL
-            and settings.sav_processing.sav_capture_key
-            and self._hotkeys_available
-        ):
-            bindings[settings.sav_processing.sav_capture_key] = self.sav_capture_triggered.emit
-            announce.append((self.sav_pipeline.arm, settings.sav_processing.sav_capture_key))
-
-        if (
-            self.clip_pipeline.mode == CaptureMode.MANUAL
-            and catalog_available(settings)
-            and settings.clipboard.clip_capture_key
-            and self._hotkeys_available
-        ):
-            bindings[settings.clipboard.clip_capture_key] = self.clip_capture_triggered.emit
-            announce.append((self.clip_pipeline.arm, settings.clipboard.clip_capture_key))
-
-        return bindings, announce
+        methods = (
+            (
+                self._ocr_ready(settings),
+                settings.scanner.capture_key,
+                self.capture_triggered.emit,
+                self._arm_capture,
+            ),
+            (
+                self.sav_pipeline.mode == CaptureMode.MANUAL and self._sav_ready(settings),
+                settings.sav_processing.sav_capture_key,
+                self.sav_capture_triggered.emit,
+                self.sav_pipeline.arm,
+            ),
+            (
+                self.clip_pipeline.mode == CaptureMode.MANUAL and self._clip_ready(settings),
+                settings.clipboard.clip_capture_key,
+                self.clip_capture_triggered.emit,
+                self.clip_pipeline.arm,
+            ),
+        )
+        hotkeys: list[tuple[str, Callable[[], None], Callable[[str], None]]] = []
+        for ready, key, trigger, arm in methods:
+            if not ready or not key:
+                continue
+            try:
+                to_global_hotkey(key)
+            except ValueError as e:
+                logger.error("%s", e)
+                self.feed(t("activity.hotkey_unusable", hotkey=key))
+                continue
+            hotkeys.append((key, trigger, arm))
+        return hotkeys
 
     def _arm_capture(self, key: str) -> None:
         """Mark the screenshot hotkey as armed and report it.
@@ -356,32 +434,35 @@ class CapturePanel(QWidget):
 
     def _start_all(self) -> None:
         """Arm one hotkey listener for all key methods, then start any monitors."""
+        self._apply_changed_settings()
         try:
             settings = AppSettings()
         except Exception as e:  # noqa: BLE001 - surface config errors in the log
             logger.error("Cannot read settings to start capture: %s", e)
+            self.feed(t("activity.start_error", error=str(e)))
             return
 
         # Collect the bindings for every configured key-driven method into one
         # listener (a single OS hook), noting what to announce once it starts.
-        bindings, announce = self._collect_bindings(settings)
+        hotkeys = self._collect_hotkeys(settings)
 
-        if bindings:
+        if hotkeys:
             try:
-                self._hotkey_listener = HotkeyListener(bindings)
+                self._hotkey_listener = HotkeyListener([(key, call) for key, call, _ in hotkeys])
                 self._hotkey_listener.start()
             except (RuntimeError, ValueError) as e:
                 logger.error("Could not start hotkey listener: %s", e)
+                self.feed(t("activity.start_error", error=str(e)))
                 self._hotkey_listener = None
-                announce = []
+                hotkeys = []
 
-        for arm, key in announce:
+        for key, _, arm in hotkeys:
             arm(key)
 
         # Monitors are independent pollers, not hotkey listeners.
-        if self.sav_pipeline.mode == CaptureMode.MONITOR and sav_file_available(settings):
+        if self.sav_pipeline.mode == CaptureMode.MONITOR and self._sav_ready(settings):
             self.sav_pipeline.start_monitor()
-        if self.clip_pipeline.mode == CaptureMode.MONITOR and catalog_available(settings):
+        if self.clip_pipeline.mode == CaptureMode.MONITOR and self._clip_ready(settings):
             self.clip_pipeline.start_monitor()
 
         self.refresh_controls()
@@ -443,10 +524,21 @@ class CapturePanel(QWidget):
         else:
             self.feed(t("activity.output_response", text=str(response)))
 
+    def on_output_failure(self, name: str, error: str, pending: int) -> None:
+        """Show that an output failed.
+
+        Args:
+            name (str): The name of the output.
+            error (str): Why it failed, or empty if its response says it.
+            pending (int): How many stockpiles it still has to receive.
+        """
+        if error:
+            self.feed(t("activity.output_error", name=name, error=error))
+        if pending:
+            self.feed(t("activity.output_pending", name=name, count=pending))
+
     def _any_method_usable(self, settings: AppSettings) -> bool:
         """Return whether at least one input method is ready to run.
-
-        Mirrors the per-method readiness checks used for the status labels.
 
         Args:
             settings (AppSettings): The settings to evaluate.
@@ -454,24 +546,7 @@ class CapturePanel(QWidget):
         Returns:
             bool: True if screenshot, SAV, or clipboard capture can run.
         """
-        db_path = settings.scanner.database_path
-        db_valid = db_path is not None and db_path.exists()
-        capture_ok = db_valid and bool(settings.scanner.capture_key) and self._hotkeys_available
-
-        if self.sav_pipeline.mode == CaptureMode.MONITOR:
-            sav_ok = sav_file_available(settings)
-        else:
-            sav_ok = bool(settings.sav_processing.sav_capture_key) and self._hotkeys_available
-
-        catalog_ok = catalog_available(settings)
-        if self.clip_pipeline.mode == CaptureMode.MONITOR:
-            clip_ok = catalog_ok
-        else:
-            clip_ok = (
-                catalog_ok and bool(settings.clipboard.clip_capture_key) and self._hotkeys_available
-            )
-
-        return capture_ok or sav_ok or clip_ok
+        return self._ocr_ready(settings) or self._sav_ready(settings) or self._clip_ready(settings)
 
     def _maybe_prompt_setup(self) -> None:
         """Show a one-time 'no method configured' hint when nothing is usable.

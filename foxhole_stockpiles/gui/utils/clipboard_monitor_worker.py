@@ -6,6 +6,7 @@ import logging
 from PySide6.QtCore import QThread, Signal
 
 from foxhole_stockpiles.services.clipboard_scan import ClipboardScanService
+from foxhole_stockpiles.services.stoppable_sleep import sleep_while
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ class ClipboardMonitorWorker(QThread):
     async def _loop(self) -> None:
         """Run the polling loop, emitting each new parsed stockpile."""
         while not self._should_stop:
-            await asyncio.sleep(self._poll_interval)
+            await sleep_while(lambda: not self._should_stop, self._poll_interval)
             if self._should_stop:
                 break
             try:

@@ -23,7 +23,11 @@
     "get_started": "Aucune méthode configurée — ouvrez Paramètres → Entrée pour configurer Capture, Presse-papiers ou SAV.",
     "hotkeys_unavailable": "Les raccourcis globaux ne fonctionnent que dans la version Windows : ceux des paramètres ne sont donc pas utilisables ici. Utilisez plutôt le menu Fichier ou le mode surveillance.",
     "feed_placeholder": "L'activité apparaîtra ici…",
-    "output_response": "Sortie : {text}"
+    "output_response": "Sortie : {text}",
+    "hotkey_unusable": "⚠ La touche {hotkey} ne peut pas être utilisée ; choisissez-en une autre dans Paramètres → Entrée",
+    "start_error": "⚠ Démarrage impossible : {error}",
+    "output_error": "⚠ Échec de la sortie {name} : {error}",
+    "output_pending": "⚠ Sortie {name} : {count} stock(s) non livré(s), renvoyé(s) au prochain envoi"
   },
   "common": {
     "download": "Télécharger",
@@ -179,7 +183,8 @@
     "screenshots_folder": "Dossier captures :",
     "screenshots_folder_tooltip": "Dossier optionnel pour sauvegarder automatiquement les captures traitées.\n\nLorsque défini, les images scannées sont sauvegardées dans des sous-dossiers quotidiens (YYYY-MM-DD)\navec format : Date_Heure_TypeStock_Nom_Résolution.png\n\nLaisser vide pour désactiver l'archivage des captures.",
     "screenshots_folder_placeholder": "Optionnel : dossier pour sauvegarder les captures",
-    "select_screenshots": "Sélectionner le répertoire des captures"
+    "select_screenshots": "Sélectionner le répertoire des captures",
+    "press_key_unusable": "{hotkey} ne peut pas servir à la capture. Appuyez sur une autre touche (Échap pour annuler)."
   },
   "output_tab": {
     "description": "Configurez les gestionnaires de sortie pour les résultats de scan.\nVous pouvez ajouter plusieurs gestionnaires pour envoyer les résultats vers différentes destinations.",

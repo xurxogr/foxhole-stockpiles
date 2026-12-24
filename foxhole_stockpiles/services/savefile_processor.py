@@ -9,6 +9,7 @@ from pathlib import Path
 from foxhole_stockpiles.models.stockpile import Stockpile
 from foxhole_stockpiles.services.output_coordinator import OutputCoordinator, OutputResponse
 from foxhole_stockpiles.services.sav_parser import SaveFileBusyError, parse_save
+from foxhole_stockpiles.services.stoppable_sleep import sleep_while
 
 logger = logging.getLogger(__name__)
 
@@ -324,7 +325,7 @@ class SaveFileProcessor:
 
             while self._running:
                 try:
-                    await asyncio.sleep(self._poll_interval)
+                    await sleep_while(lambda: self._running, self._poll_interval)
                     if self._running:
                         await self._poll_once(on_changed)
                 except asyncio.CancelledError:

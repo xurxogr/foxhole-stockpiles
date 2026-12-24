@@ -13,9 +13,12 @@ class BaseOutputDestinationHandler(ABC):
         delivered (bool): False after ``handle`` when the data did not reach the
             destination but the failure was reported through its response instead
             of raising. The batch is then sent again with the next one.
+        failure (str): After ``handle``, why some of the data did not reach the
+            destination, or empty.
     """
 
     delivered: bool = True
+    failure: str = ""
 
     @abstractmethod
     async def handle(
