@@ -63,11 +63,6 @@ class Stockpile(BaseModel):
     errors: list[str] | None = Field(
         description="List of errors encountered during processing", default=None
     )
-    raw_timestamp: int | None = Field(
-        description="Raw timestamp ticks from save file (for change tracking)",
-        default=None,
-        exclude=True,
-    )
 
     def to_key(self) -> str:
         """Generate a unique key for this stockpile.

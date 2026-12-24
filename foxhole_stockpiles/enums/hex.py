@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from foxhole_stockpiles.core.quotes import fold_quotes
+
 
 class Hex(StrEnum):
     """Foxhole world regions.
@@ -91,11 +93,6 @@ class Hex(StrEnum):
         return _DISPLAY_NAMES.get(self, self.value)
 
 
-# Curly apostrophe variants the in-game names use, folded to ASCII so
-# clipboard text and the table below compare equal.
-_APOSTROPHES = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'", "´": "'", "`": "'"})
-
-
 def _normalize(text: str) -> str:
     """Normalize a region name for case/apostrophe-insensitive matching.
 
@@ -105,7 +102,7 @@ def _normalize(text: str) -> str:
     Returns:
         str: Lower-cased, apostrophe-folded, trimmed name.
     """
-    return text.translate(_APOSTROPHES).strip().lower()
+    return fold_quotes(text).strip().lower()
 
 
 _DISPLAY_NAMES: dict[Hex, str] = {

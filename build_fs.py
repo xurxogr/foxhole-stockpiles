@@ -17,7 +17,9 @@ SMOKE_TEST_TIMEOUT_SECONDS = 120
 
 
 def get_fs_hidden_imports() -> list[str]:
-    """Get all hidden imports for the ``fs`` runtime build.
+    """Get the hidden imports of other packages for the ``fs`` runtime build.
+
+    The modules of this project are all collected from its packages.
 
     Returns:
         list[str]: Module names to force-include in the build.
@@ -48,93 +50,18 @@ def get_fs_hidden_imports() -> list[str]:
         "google_auth_oauthlib.flow",
         "googleapiclient.discovery",
         "googleapiclient.errors",
-        # Core package modules
-        "foxhole_stockpiles",
-        "foxhole_stockpiles.core",
-        "foxhole_stockpiles.core.logging",
-        "foxhole_stockpiles.core.utils",
-        "foxhole_stockpiles.enums",
-        "foxhole_stockpiles.enums.item_faction",
-        "foxhole_stockpiles.enums.item_category",
-        "foxhole_stockpiles.enums.supported_resolution",
-        "foxhole_stockpiles.models",
-        # Settings + sections (the output subpackage is imported by name and is
-        # not reliably picked up by PyInstaller's static analysis).
-        "foxhole_stockpiles.core.settings",
-        "foxhole_stockpiles.core.settings.app_settings",
-        "foxhole_stockpiles.core.settings.config_migrator",
-        "foxhole_stockpiles.core.settings.json_settings_source",
-        "foxhole_stockpiles.core.settings.sections",
-        "foxhole_stockpiles.core.settings.sections.scanner",
-        "foxhole_stockpiles.core.settings.sections.logging",
-        "foxhole_stockpiles.core.settings.sections.gui",
-        "foxhole_stockpiles.core.settings.sections.sav_processing",
-        "foxhole_stockpiles.core.settings.sections.database_builder",
-        "foxhole_stockpiles.core.settings.sections.output",
-        "foxhole_stockpiles.core.settings.sections.output.settings",
-        "foxhole_stockpiles.core.settings.sections.output.handler_config",
-        "foxhole_stockpiles.core.settings.sections.output.console_handler",
-        "foxhole_stockpiles.core.settings.sections.output.file_handler",
-        "foxhole_stockpiles.core.settings.sections.output.webhook_handler",
-        "foxhole_stockpiles.core.settings.sections.output.return_handler",
-        "foxhole_stockpiles.core.settings.sections.output.sheets_handler",
-        "foxhole_stockpiles.core.settings.sections.output.json_format",
-        "foxhole_stockpiles.core.settings.sections.output.csv_format",
-        # Services (OCR seam, capture, local scan, output, SAV)
-        "foxhole_stockpiles.services",
-        "foxhole_stockpiles.services.scanner",
-        "foxhole_stockpiles.services.capture",
-        "foxhole_stockpiles.services.local_scan",
-        "foxhole_stockpiles.services.output_coordinator",
-        "foxhole_stockpiles.services.catalog_service",
-        "foxhole_stockpiles.services.sav_parser",
-        "foxhole_stockpiles.services.savefile_processor",
-        # Output handlers
-        "foxhole_stockpiles.handlers.console",
-        "foxhole_stockpiles.handlers.file",
-        "foxhole_stockpiles.handlers.webhook",
-        "foxhole_stockpiles.handlers.response",
-        "foxhole_stockpiles.handlers.sheets",
-        # Typer CLI application and command modules
-        "foxhole_stockpiles.cli",
-        "foxhole_stockpiles.cli.app",
-        "foxhole_stockpiles.cli._console",
-        "foxhole_stockpiles.cli.commands.scan",
-        "foxhole_stockpiles.cli.commands.sav",
-        "foxhole_stockpiles.cli.commands.gui",
         # PySide6 dependencies (for GUI)
         "PySide6",
         "PySide6.QtCore",
         "PySide6.QtGui",
         "PySide6.QtWidgets",
-        # GUI modules
-        "foxhole_stockpiles.gui",
-        "foxhole_stockpiles.gui.app",
-        "foxhole_stockpiles.gui.windows",
-        "foxhole_stockpiles.gui.windows.main_window",
-        "foxhole_stockpiles.gui.windows.config_window",
-        "foxhole_stockpiles.gui.widgets",
-        "foxhole_stockpiles.gui.widgets.capture_panel",
-        "foxhole_stockpiles.gui.widgets.config_tabs",
-        "foxhole_stockpiles.gui.widgets.config_tabs.scanner_tab",
-        "foxhole_stockpiles.gui.widgets.config_tabs.output_tab",
-        "foxhole_stockpiles.gui.widgets.config_tabs.gui_tab",
-        "foxhole_stockpiles.gui.widgets.config_tabs.logging_tab",
-        "foxhole_stockpiles.gui.widgets.config_tabs.sav_processing_tab",
-        "foxhole_stockpiles.gui.utils",
-        "foxhole_stockpiles.gui.utils.qt_log_handler",
-        "foxhole_stockpiles.gui.utils.config_manager",
-        "foxhole_stockpiles.gui.utils.capture_scan_worker",
-        "foxhole_stockpiles.gui.utils.hotkey_listener",
-        "foxhole_stockpiles.gui.utils.sav_workers",
-        # Internationalization
-        "foxhole_stockpiles.i18n",
-        "foxhole_stockpiles.i18n.translator",
     ]
 
 
 def get_fs_tools_hidden_imports() -> list[str]:
-    """Get all hidden imports for the ``fs-tools`` tooling build.
+    """Get the hidden imports of other packages for the ``fs-tools`` tooling build.
+
+    The modules of this project are all collected from its packages.
 
     Returns:
         list[str]: Module names to force-include in the build.
@@ -153,15 +80,6 @@ def get_fs_tools_hidden_imports() -> list[str]:
         "PySide6.QtCore",
         "PySide6.QtGui",
         "PySide6.QtWidgets",
-        # Shared runtime package (fs_tools reuses its settings/i18n/models)
-        "foxhole_stockpiles",
-        "foxhole_stockpiles.core.settings.app_settings",
-        "foxhole_stockpiles.i18n",
-        "foxhole_stockpiles.i18n.translator",
-        # fs_tools package itself
-        "fs_tools",
-        "fs_tools.cli",
-        "fs_tools.gui",
         # Rust engine for the catalog and the template database
         "fs_assets",
         "fs_assets._fs_assets",

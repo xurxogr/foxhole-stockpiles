@@ -320,5 +320,4 @@ def _convert_to_stockpile(data: dict[str, Any]) -> Stockpile:
         refinery=refinery,
         factory_orders=factory_orders,
         timestamp=timestamp,
-        raw_timestamp=None,  # fs-sav doesn't expose raw ticks
     )

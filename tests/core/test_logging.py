@@ -14,7 +14,6 @@ import pytest
 from foxhole_stockpiles.core.logging import (
     APP_FILE_HANDLER_NAME,
     APP_STREAM_HANDLER_NAME,
-    QT_GUI_HANDLER_NAME,
     _get_handler_by_name,
     _remove_handler_by_name,
     setup_logging,
@@ -284,23 +283,6 @@ class TestSetupLogging:
         assert handler.formatter is not None
         assert handler.formatter._fmt == custom_format
         assert handler.formatter.datefmt == custom_date_format
-
-    def test_preserves_qt_handler(self, clean_root_logger: logging.Logger) -> None:
-        """Test that Qt GUI handler is preserved when setup_logging is called."""
-        # Add a mock Qt handler
-        qt_handler = logging.StreamHandler()
-        qt_handler.set_name(QT_GUI_HANDLER_NAME)
-        clean_root_logger.addHandler(qt_handler)
-
-        settings = LoggingSettings()
-        setup_logging(settings)
-
-        # Qt handler should still be there
-        preserved_handler = _get_handler_by_name(clean_root_logger, QT_GUI_HANDLER_NAME)
-        assert preserved_handler is qt_handler
-
-        # Cleanup
-        clean_root_logger.removeHandler(qt_handler)
 
     def test_replaces_existing_app_handler(self, clean_root_logger: logging.Logger) -> None:
         """Test that existing app handler is replaced on subsequent calls."""

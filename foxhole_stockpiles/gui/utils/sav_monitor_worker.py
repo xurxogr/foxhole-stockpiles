@@ -22,7 +22,6 @@ class SavMonitorWorker(QThread):
 
     monitor_finished = Signal(bool)  # True = stopped normally, False = error
     error = Signal(str)  # Error message
-    progress = Signal(str)  # Progress/status message
     stockpiles_changed = Signal(list)  # List of changed Stockpile objects
     output_response = Signal(object)  # OutputResponse (dict | list[str] | None)
 
@@ -91,6 +90,6 @@ class SavMonitorWorker(QThread):
 
         count = await processor.prime()
         if count is not None:
-            self.progress.emit(f"Monitoring {count} stockpile(s)...")
+            logger.info("Monitoring %d stockpile(s)", count)
 
         await processor.run(on_changed=on_changed)

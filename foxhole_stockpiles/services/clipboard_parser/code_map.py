@@ -8,6 +8,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from foxhole_stockpiles.core.quotes import fold_quotes
 from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.models.catalog_code import CatalogCode
 
@@ -16,24 +17,6 @@ logger = logging.getLogger(__name__)
 # Locale used as the universal fallback: every catalog item has an English name,
 # and untranslated items appear in English even within a localized export.
 _FALLBACK_LOCALE = "en"
-
-# Typographic glyphs the in-game names use, normalized so clipboard text and
-# catalog display names compare equal regardless of which form either uses.
-_QUOTE_TRANSLATION = str.maketrans(
-    {
-        "‘": "'",
-        "’": "'",
-        "‚": "'",
-        "‛": "'",
-        "′": "'",
-        "´": "'",
-        "`": "'",
-        "“": '"',
-        "”": '"',
-        "„": '"',
-        "″": '"',
-    }
-)
 
 
 def _normalize(text: str) -> str:
@@ -45,7 +28,7 @@ def _normalize(text: str) -> str:
     Returns:
         str: Text with curly quotes/apostrophes folded to ASCII and trimmed.
     """
-    return text.translate(_QUOTE_TRANSLATION).strip()
+    return fold_quotes(text).strip()
 
 
 class ClipboardCodeMap:
@@ -103,20 +86,6 @@ class ClipboardCodeMap:
             if matches:
                 return matches
         return []
-
-    def resolve(self, display_name: str, locale: str | None = None) -> CatalogCode | None:
-        """Resolve a display name to a single catalog code (collisions aside).
-
-        Args:
-            display_name (str): Item display name (without any crate suffix).
-            locale (str | None): Locale to resolve in (English fallback always
-                applies). When None, every locale is searched.
-
-        Returns:
-            CatalogCode | None: The matched code, or None if the name is unknown.
-        """
-        matches = self.candidates(display_name, locale)
-        return _choose_code(matches) if matches else None
 
 
 def _choose_code(matches: list[CatalogCode]) -> CatalogCode:

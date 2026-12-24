@@ -359,18 +359,6 @@
             "title": "Name",
             "type": "string"
           },
-          "raw_timestamp": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Raw timestamp ticks from save file (for change tracking)",
-            "title": "Raw Timestamp"
-          },
           "resolution": {
             "anyOf": [
               {

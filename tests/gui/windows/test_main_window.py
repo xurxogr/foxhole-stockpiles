@@ -376,31 +376,6 @@ def test_quit_application_stops_server(qtbot: Any, window: MainWindow) -> None:
             mock_stop.assert_called_once()
 
 
-def test_quit_application_removes_qt_log_handlers(qtbot: Any, window: MainWindow) -> None:
-    """Test quit application removes QtLogHandler instances.
-
-    Args:
-        qtbot: PyQt test fixture
-        window (MainWindow): Window instance
-    """
-    import logging
-
-    from PySide6.QtWidgets import QApplication
-
-    from foxhole_stockpiles.gui.utils.qt_log_handler import QtLogHandler
-
-    # Add a mock QtLogHandler
-    root_logger = logging.getLogger()
-    mock_handler = QtLogHandler()
-    root_logger.addHandler(mock_handler)
-
-    with patch.object(QApplication, "quit"):
-        window.quit_application()
-
-        # Handler should be removed
-        assert mock_handler not in root_logger.handlers
-
-
 def test_quit_application_hides_tray_icon(qtbot: Any) -> None:
     """Test quit application hides tray icon.
 

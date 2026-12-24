@@ -43,7 +43,6 @@ from foxhole_stockpiles.services.clipboard_parser.code_map import (
     build_code_map,
     build_code_map_from_file,
 )
-from foxhole_stockpiles.services.clipboard_parser.items import _infer_faction  # noqa: F401
 from foxhole_stockpiles.services.clipboard_parser.parser import parse_clipboard
 
 __all__ = [

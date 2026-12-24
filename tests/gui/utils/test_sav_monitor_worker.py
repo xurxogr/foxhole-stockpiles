@@ -266,7 +266,8 @@ class TestSavMonitorWorker:
                 "foxhole_stockpiles.gui.utils.sav_monitor_worker.SaveFileProcessor"
             ) as mock_processor_class,
             patch(
-                "foxhole_stockpiles.gui.utils.sav_monitor_worker.asyncio.run"
+                "foxhole_stockpiles.gui.utils.sav_monitor_worker.asyncio.run",
+                side_effect=lambda coroutine: coroutine.close(),
             ) as mock_asyncio_run,
         ):
             worker = SavMonitorWorker(sav_path, output_coordinator)

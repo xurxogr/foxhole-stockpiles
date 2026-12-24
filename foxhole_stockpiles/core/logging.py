@@ -11,7 +11,6 @@ from foxhole_stockpiles.core.private_rotating_file_handler import PrivateRotatin
 logger = logging.getLogger(__name__)
 
 # Handler names used to identify handlers and avoid duplicates
-QT_GUI_HANDLER_NAME = "foxhole_qt_gui_handler"
 APP_STREAM_HANDLER_NAME = "foxhole_app_stream_handler"
 APP_FILE_HANDLER_NAME = "foxhole_app_file_handler"
 
@@ -138,7 +137,7 @@ def setup_logging(settings: LoggingConfig) -> None:
 
     Note:
         This function manages handlers by name to avoid duplicates and preserve
-        existing handlers (like the Qt GUI handler). It does NOT use force=True
+        existing handlers (like the one of the log windows of fs-tools). It does NOT use force=True
         to avoid removing handlers added by other parts of the application.
 
         Handler level is set to the minimum of all configured levels so that
@@ -165,11 +164,6 @@ def setup_logging(settings: LoggingConfig) -> None:
     handler.setFormatter(formatter)
     handler.setLevel(min_level)
     root_logger.addHandler(handler)
-
-    # Update Qt GUI handler level if present
-    qt_handler = _get_handler_by_name(root_logger, QT_GUI_HANDLER_NAME)
-    if qt_handler:
-        qt_handler.setLevel(min_level)
 
     for logger_name, quiet_level in _QUIET_LOGGERS.items():
         logging.getLogger(logger_name).setLevel(quiet_level)

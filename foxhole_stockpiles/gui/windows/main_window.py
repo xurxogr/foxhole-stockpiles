@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
 from foxhole_stockpiles import __version__
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
 from foxhole_stockpiles.enums.capture_mode import CaptureMode
-from foxhole_stockpiles.gui.utils.qt_log_handler import QtLogHandler
 from foxhole_stockpiles.gui.widgets.capture_panel import CapturePanel
 from foxhole_stockpiles.gui.windows.config_window import ConfigWindow
 from foxhole_stockpiles.i18n import on_language_changed, t
@@ -291,14 +290,6 @@ class MainWindow(QMainWindow):
         # Stop the shared hotkey listener and any SAV/clipboard workers.
         if hasattr(self, "capture_panel"):
             self.capture_panel._stop_all_workers()
-
-        # Remove all QtLogHandler instances from all loggers before Qt cleanup
-        root_logger = logging.getLogger()
-        handlers_to_remove = [h for h in root_logger.handlers[:] if isinstance(h, QtLogHandler)]
-
-        for handler in handlers_to_remove:
-            root_logger.removeHandler(handler)
-            handler.close()
 
         # Hide tray icon
         if hasattr(self, "tray_icon"):

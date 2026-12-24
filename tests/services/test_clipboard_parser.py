@@ -10,11 +10,11 @@ from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.enums.stockpile_type import StockpileType
 from foxhole_stockpiles.services.clipboard_parser import (
     ClipboardCodeMap,
-    _infer_faction,
     build_code_map,
     build_code_map_from_file,
     parse_clipboard,
 )
+from foxhole_stockpiles.services.clipboard_parser.items import _infer_faction
 
 CATALOG_PATH = Path(__file__).resolve().parents[2] / "data" / "catalog.json"
 
@@ -154,13 +154,13 @@ def test_build_code_map_records_faction() -> None:
     ]
     code_map = build_code_map(catalog)
 
-    colonial = code_map.resolve("Argenti r.II Rifle")
-    warden = code_map.resolve("No.2 Loughcaster")
-    neutral = code_map.resolve("7.62mm")
-    assert colonial is not None and colonial.faction == ItemFaction.COLONIALS
-    assert warden is not None and warden.faction == ItemFaction.WARDENS
-    assert neutral is not None and neutral.faction == ItemFaction.NEUTRAL
-    assert code_map.resolve("Nonexistent Item") is None
+    def factions(name: str) -> list[ItemFaction]:
+        return [match.faction for match in code_map.candidates(name)]
+
+    assert factions("Argenti r.II Rifle") == [ItemFaction.COLONIALS]
+    assert factions("No.2 Loughcaster") == [ItemFaction.WARDENS]
+    assert factions("7.62mm") == [ItemFaction.NEUTRAL]
+    assert factions("Nonexistent Item") == []
 
 
 def test_detects_language_and_maps_localized_names() -> None:

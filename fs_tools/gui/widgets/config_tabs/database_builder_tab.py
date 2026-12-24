@@ -238,18 +238,12 @@ class DatabaseBuilderTab(QWidget):
         self.catalog_file_input.setText(str(settings.catalog_file) if settings.catalog_file else "")
 
         # Set resolution checkboxes
-        # Disconnect to avoid triggering events during setup
-        try:
-            self.resolution_list.itemChanged.disconnect(self._handle_resolution_selection)
-        except TypeError:
-            # Not connected yet on first load
-            pass
-
+        # Their changes are not of the user
+        self.resolution_list.blockSignals(True)
         try:
             self._check_resolutions(settings.target_resolutions)
         finally:
-            # Reconnect
-            self.resolution_list.itemChanged.connect(self._handle_resolution_selection)
+            self.resolution_list.blockSignals(False)
 
         # Update download button visibility
         self._update_download_buttons()

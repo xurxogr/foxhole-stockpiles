@@ -21,7 +21,6 @@ class SavScanWorker(QThread):
 
     scan_finished = Signal(bool)  # True = success, False = failure
     error = Signal(str)  # Error message
-    progress = Signal(str)  # Progress message
     stockpiles_found = Signal(list)  # List of Stockpile objects
     output_response = Signal(object)  # OutputResponse (dict | list[str] | None)
 
@@ -44,7 +43,6 @@ class SavScanWorker(QThread):
         """Run the scan in background thread."""
         try:
             logger.info("Processing file: %s", self._sav_path)
-            self.progress.emit(f"Processing: {self._sav_path.name}")
 
             processor = SaveFileProcessor(
                 file_path=self._sav_path,
