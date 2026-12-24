@@ -22,11 +22,13 @@ class ConfigManager:
         """Load the configuration file.
 
         A broken file is left to the caller to report. Showing defaults instead would
-        let a later save replace it, losing the tokens and URLs it holds.
+        let a later save replace it, losing the tokens and URLs it holds. The file is read
+        again each time, as fs and fs-tools share it.
 
         Returns:
             AppSettings: The loaded configuration.
         """
+        get_settings.cache_clear()
         settings = get_settings()
         logger.info("Configuration loaded successfully from %s", self.config_path)
         return settings

@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 from foxhole_stockpiles.core.settings import reload_settings
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
 from foxhole_stockpiles.gui.utils.config_manager import ConfigManager
+from foxhole_stockpiles.gui.utils.settings_merge import merge_changes, read_saved
 from foxhole_stockpiles.gui.widgets.config_tabs.clipboard_tab import ClipboardTab
 from foxhole_stockpiles.gui.widgets.config_tabs.general_tab import GeneralTab
 from foxhole_stockpiles.gui.widgets.config_tabs.gui_tab import GUITab
@@ -197,6 +198,10 @@ class ConfigWindow(QMainWindow):
         try:
             # Collect settings from tabs (already validated by Pydantic)
             new_settings = self.collect_settings()
+            if self.settings is not None:
+                new_settings = merge_changes(
+                    loaded=self.settings, edited=new_settings, saved=read_saved()
+                )
 
             # Check if the language changed
             language_changed = new_settings.gui.language != self._current_language
@@ -206,6 +211,7 @@ class ConfigWindow(QMainWindow):
 
             if success:
                 self.settings = new_settings
+                self.populate_tabs()
                 # Clear the settings cache so new settings take effect
                 # Note: dependency caches are cleared when server stops
                 reload_settings()

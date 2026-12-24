@@ -253,7 +253,8 @@
       "grouping_hex": "按区域",
       "grouping_location": "按位置",
       "placeholder_help": "占位符，替换为每个库存的值：\n  {name} - 库存名称\n  {type} - 其类型，例如 Seaport\n  {hex} - 其区域，例如 Westgate\n  {coords} - 其在区域地图上的位置\n  {resolution} - 截图分辨率，例如 1920x1080\n  {timestamp} - 日期和时间\n  {year}、{month}、{day}、{hour}、{minute}、{second} - 日期和时间的各部分\n  {ingame_timestamp} - 游戏内日期\n  {item_count} - 不同物品的数量\n  {total_items} - 数量总和\n\n在路径中，日期和时间是写入时的时间；包含多个库存的文件中 {name} 为“multiple_stockpiles”。{stockpile_name} 和 {stockpile_type} 仍然可用。\n\n示例：{timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "占位符"
+      "placeholder_help_name": "占位符",
+      "settings_invalid": "这些设置无效：\n\n{error}"
     },
     "remove_handler_title": "移除处理器",
     "remove_handler_message": "您确定要移除 '{name}' 吗？"

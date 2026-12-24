@@ -21,7 +21,7 @@ def dialog(qtbot: Any) -> SettingsDialog:
     Returns:
         SettingsDialog: Dialog instance.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()
         dialog = SettingsDialog()
         qtbot.addWidget(dialog)
@@ -64,7 +64,7 @@ def test_load_current_settings_populates_database_path(qtbot: Any) -> None:
         update={"scanner": settings.scanner.model_copy(update={"database_path": Path("/db.h5")})}
     )
 
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = settings
         dialog = SettingsDialog()
         qtbot.addWidget(dialog)
@@ -78,10 +78,11 @@ def test_save_and_accept_persists_database_path(qtbot: Any) -> None:
     Args:
         qtbot: pytest-qt fixture.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             mock_config = mock_config_class.return_value
+            mock_config.load_config.return_value = mock_get_settings.return_value
             mock_config.save_config.return_value = (True, "Success")
 
             dialog = SettingsDialog()
@@ -101,10 +102,11 @@ def test_save_and_accept_empty_database_path_is_none(qtbot: Any) -> None:
     Args:
         qtbot: pytest-qt fixture.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             mock_config = mock_config_class.return_value
+            mock_config.load_config.return_value = mock_get_settings.return_value
             mock_config.save_config.return_value = (True, "Success")
 
             dialog = SettingsDialog()
@@ -128,7 +130,7 @@ def test_load_current_settings_selects_language(qtbot: Any) -> None:
         update={"gui": settings.gui.model_copy(update={"language": "es"})}
     )
 
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = settings
         dialog = SettingsDialog()
         qtbot.addWidget(dialog)
@@ -146,11 +148,12 @@ def test_save_and_accept_persists_and_applies_language(qtbot: Any) -> None:
     spanish_settings = base.model_copy(
         update={"gui": base.gui.model_copy(update={"language": "es"})}
     )
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = spanish_settings  # start from "es" so "en" is a change
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             with patch("fs_tools.gui.windows.settings_dialog.set_language") as mock_set_language:
                 mock_config = mock_config_class.return_value
+                mock_config.load_config.return_value = mock_get_settings.return_value
                 mock_config.save_config.return_value = (True, "Success")
 
                 dialog = SettingsDialog()
@@ -171,11 +174,12 @@ def test_save_and_accept_unchanged_language_not_reapplied(qtbot: Any) -> None:
     Args:
         qtbot: pytest-qt fixture.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()  # default language "en"
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             with patch("fs_tools.gui.windows.settings_dialog.set_language") as mock_set_language:
                 mock_config = mock_config_class.return_value
+                mock_config.load_config.return_value = mock_get_settings.return_value
                 mock_config.save_config.return_value = (True, "Success")
 
                 dialog = SettingsDialog()
@@ -192,10 +196,11 @@ def test_save_and_accept_failure_shows_status(qtbot: Any) -> None:
     Args:
         qtbot: pytest-qt fixture.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             mock_config = mock_config_class.return_value
+            mock_config.load_config.return_value = mock_get_settings.return_value
             mock_config.save_config.return_value = (False, "Save failed")
 
             dialog = SettingsDialog()
@@ -213,10 +218,11 @@ def test_save_and_accept_exception_shows_status(qtbot: Any) -> None:
     Args:
         qtbot: pytest-qt fixture.
     """
-    with patch("fs_tools.gui.windows.settings_dialog.get_settings") as mock_get_settings:
+    with patch("foxhole_stockpiles.gui.utils.config_manager.get_settings") as mock_get_settings:
         mock_get_settings.return_value = AppSettings()
         with patch("fs_tools.gui.windows.settings_dialog.ConfigManager") as mock_config_class:
             mock_config = mock_config_class.return_value
+            mock_config.load_config.return_value = mock_get_settings.return_value
             mock_config.save_config.side_effect = Exception("Test error")
 
             dialog = SettingsDialog()

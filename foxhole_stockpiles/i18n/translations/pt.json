@@ -253,7 +253,8 @@
       "grouping_hex": "Por hexágono",
       "grouping_location": "Por localização",
       "placeholder_help": "Marcadores, substituídos pelos valores de cada stockpile:\n  {name} - Nome do stockpile\n  {type} - O seu tipo, como Porto marítimo\n  {hex} - O seu hex, como Westgate\n  {coords} - A sua posição no mapa do seu hex\n  {resolution} - Resolução da captura, como 1920x1080\n  {timestamp} - Data e hora\n  {year}, {month}, {day}, {hour}, {minute}, {second} - Partes da data e da hora\n  {ingame_timestamp} - Data no jogo\n  {item_count} - Número de itens diferentes\n  {total_items} - Soma das quantidades\n\nNum caminho, a data e a hora são as da escrita, e {name} é «multiple_stockpiles» num ficheiro com vários. {stockpile_name} e {stockpile_type} continuam a funcionar.\n\nExemplo: {timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "Marcadores"
+      "placeholder_help_name": "Marcadores",
+      "settings_invalid": "Estas definições não são válidas:\n\n{error}"
     },
     "remove_handler_title": "Remover handler",
     "remove_handler_message": "Tem a certeza de que deseja remover '{name}'?"

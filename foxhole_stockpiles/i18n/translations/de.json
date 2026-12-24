@@ -253,7 +253,8 @@
       "grouping_hex": "Nach Hex",
       "grouping_location": "Nach Standort",
       "placeholder_help": "Platzhalter, ersetzt durch die Werte jedes Lagers:\n  {name} - Name des Lagers\n  {type} - Sein Typ, etwa Seehafen\n  {hex} - Sein Hex, etwa Westgate\n  {coords} - Seine Position auf der Karte seines Hex\n  {resolution} - Auflösung des Screenshots, etwa 1920x1080\n  {timestamp} - Datum und Uhrzeit\n  {year}, {month}, {day}, {hour}, {minute}, {second} - Teile von Datum und Uhrzeit\n  {ingame_timestamp} - Datum im Spiel\n  {item_count} - Anzahl verschiedener Gegenstände\n  {total_items} - Summe der Mengen\n\nIn einem Pfad sind Datum und Uhrzeit die des Schreibens, und {name} ist „multiple_stockpiles“ in einer Datei mit mehreren. {stockpile_name} und {stockpile_type} funktionieren weiterhin.\n\nBeispiel: {timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "Platzhalter"
+      "placeholder_help_name": "Platzhalter",
+      "settings_invalid": "Diese Einstellungen sind ungültig:\n\n{error}"
     },
     "remove_handler_title": "Handler entfernen",
     "remove_handler_message": "Sind Sie sicher dass Sie '{name}' entfernen möchten?"

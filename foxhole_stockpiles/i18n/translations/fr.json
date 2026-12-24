@@ -253,7 +253,8 @@
       "grouping_hex": "Par hex",
       "grouping_location": "Par emplacement",
       "placeholder_help": "Paramètres substituables, remplacés par les valeurs de chaque stock :\n  {name} - Nom du stock\n  {type} - Son type, comme Port\n  {hex} - Son hex, comme Westgate\n  {coords} - Sa position sur la carte de son hex\n  {resolution} - Résolution de la capture, comme 1920x1080\n  {timestamp} - Date et heure\n  {year}, {month}, {day}, {hour}, {minute}, {second} - Parties de la date et de l'heure\n  {ingame_timestamp} - Date dans le jeu\n  {item_count} - Nombre d'objets différents\n  {total_items} - Somme des quantités\n\nDans un chemin, la date et l'heure sont celles de l'écriture, et {name} vaut « multiple_stockpiles » dans un fichier qui en contient plusieurs. {stockpile_name} et {stockpile_type} fonctionnent toujours.\n\nExemple : {timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "Paramètres substituables"
+      "placeholder_help_name": "Paramètres substituables",
+      "settings_invalid": "Ces paramètres ne sont pas valides :\n\n{error}"
     },
     "remove_handler_title": "Supprimer le gestionnaire",
     "remove_handler_message": "Êtes-vous sûr de vouloir supprimer '{name}' ?"

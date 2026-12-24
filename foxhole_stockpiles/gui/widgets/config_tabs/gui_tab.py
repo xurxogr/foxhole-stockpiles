@@ -35,30 +35,23 @@ class GUITab(QWidget):
         layout = QVBoxLayout(self)
 
         # Window Behavior Group
-        self.window_group = QGroupBox("Window Behavior")
+        self.window_group = QGroupBox()
         window_layout = QFormLayout()
         self.window_group.setLayout(window_layout)
 
         # Minimize to Tray
-        self.minimize_label = QLabel("Minimize to Tray:")
-        self.minimize_label.setToolTip(
-            "When enabled, closing the window minimizes to system tray\n"
-            "instead of quitting the application.\n\n"
-            "The application will continue running in the background.\n"
-            "Right-click the tray icon to access options or quit."
-        )
-        self.minimize_to_tray_input = QCheckBox("Minimize to tray on close")
+        self.minimize_label = QLabel()
+        self.minimize_to_tray_input = QCheckBox()
         window_layout.addRow(self.minimize_label, self.minimize_to_tray_input)
 
         layout.addWidget(self.window_group)
 
         # Language Group
-        self.language_group = QGroupBox("Language")
+        self.language_group = QGroupBox()
         language_layout = QFormLayout()
         self.language_group.setLayout(language_layout)
 
-        self.language_label = QLabel("Language:")
-        self.language_label.setToolTip("Select the language for the GUI.")
+        self.language_label = QLabel()
         self.language_input = QComboBox()
         # Populate with available languages
         for code, name in get_available_languages():
@@ -67,6 +60,8 @@ class GUITab(QWidget):
 
         layout.addWidget(self.language_group)
         layout.addStretch()
+
+        self.retranslate()
 
         # Connect to language change events for retranslation
         on_language_changed(self._on_language_changed)

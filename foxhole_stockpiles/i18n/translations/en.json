@@ -273,7 +273,8 @@
       "grouping_hex": "By hex",
       "grouping_location": "By location",
       "placeholder_help": "Placeholders, replaced with the values of each stockpile:\n  {name} - Name of the stockpile\n  {type} - Its type, such as Seaport\n  {hex} - Its hex, such as Westgate\n  {coords} - Its position on the map of its hex\n  {resolution} - Resolution of the screenshot, such as 1920x1080\n  {timestamp} - Date and time\n  {year}, {month}, {day}, {hour}, {minute}, {second} - Parts of the date and time\n  {ingame_timestamp} - Date in the game\n  {item_count} - Number of different items\n  {total_items} - Sum of the quantities\n\nIn a path, the date and time are those of writing it, and {name} is \"multiple_stockpiles\" in a file with several. {stockpile_name} and {stockpile_type} still work.\n\nExample: {timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "Placeholders"
+      "placeholder_help_name": "Placeholders",
+      "settings_invalid": "These settings are not valid:\n\n{error}"
     },
     "remove_handler_title": "Remove Handler",
     "remove_handler_message": "Are you sure you want to remove '{name}'?"

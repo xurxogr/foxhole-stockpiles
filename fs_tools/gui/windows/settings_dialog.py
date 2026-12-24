@@ -21,9 +21,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from foxhole_stockpiles.core.settings import get_settings
 from foxhole_stockpiles.gui.utils.config_manager import ConfigManager
 from foxhole_stockpiles.gui.utils.data_folder import open_data_folder
+from foxhole_stockpiles.gui.utils.settings_merge import merge_changes, read_saved
 from foxhole_stockpiles.i18n import (
     get_available_languages,
     on_language_changed,
@@ -230,7 +230,8 @@ class SettingsDialog(QDialog):
 
     def _load_current_settings(self) -> None:
         """Load current settings into the widgets."""
-        settings = get_settings()
+        settings = self.config_manager.load_config()
+        self._loaded_settings = settings
         lang_index = self.language_input.findData(settings.gui.language)
         if lang_index >= 0:
             self.language_input.setCurrentIndex(lang_index)
@@ -241,7 +242,7 @@ class SettingsDialog(QDialog):
 
     def _save_and_accept(self) -> None:
         """Save settings and accept the dialog."""
-        current_settings = get_settings()
+        current_settings = self._loaded_settings
 
         selected_language: str = self.language_input.currentData() or "en"
         new_gui = current_settings.gui.model_copy(update={"language": selected_language})
@@ -260,7 +261,11 @@ class SettingsDialog(QDialog):
         )
 
         try:
-            success, msg = self.config_manager.save_config(updated_settings)
+            # fs shares the file, and may have saved it while this dialog was open.
+            merged_settings = merge_changes(
+                loaded=current_settings, edited=updated_settings, saved=read_saved()
+            )
+            success, msg = self.config_manager.save_config(merged_settings)
         except Exception as e:  # noqa: BLE001 - surface any save failure to the user
             logger.error("Failed to save settings: %s", e)
             self.status_label.setText(f"Error: {e}")

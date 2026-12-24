@@ -29,6 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arrives, such as the public seaport of another town.
 - A stockpile that a webhook refuses (HTTP 400, 413 or 422) no longer holds back the ones after
   it until the next start.
+- **fs and fs-tools no longer undo each other's settings.** Saving in one of them wrote back
+  everything it had loaded, also what the other one had changed since then.
+- The window of an output warns about a value that is not valid, such as a webhook address
+  without `https://`, instead of closing and losing what was typed. Editing a CSV output keeps
+  its `include_header`.
+- The interface tab of the settings opens in your language.
 - An output is not called when its filter leaves out everything.
 - A stockpile whose name was too long for a file name stopped the image output until the
   next start. Long names are cut in paths, and an image that cannot be saved no longer

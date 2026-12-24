@@ -253,7 +253,8 @@
       "grouping_hex": "По гексу",
       "grouping_location": "По месту",
       "placeholder_help": "Заполнители, заменяемые значениями каждого склада:\n  {name} - Название склада\n  {type} - Его тип, например Seaport\n  {hex} - Его гекс, например Westgate\n  {coords} - Его положение на карте гекса\n  {resolution} - Разрешение снимка, например 1920x1080\n  {timestamp} - Дата и время\n  {year}, {month}, {day}, {hour}, {minute}, {second} - Части даты и времени\n  {ingame_timestamp} - Дата в игре\n  {item_count} - Число разных предметов\n  {total_items} - Сумма количеств\n\nВ пути дата и время — это момент записи, а {name} равно «multiple_stockpiles» в файле с несколькими складами. {stockpile_name} и {stockpile_type} по-прежнему работают.\n\nПример: {timestamp}_{type}_{name}.json",
-      "placeholder_help_name": "Заполнители"
+      "placeholder_help_name": "Заполнители",
+      "settings_invalid": "Эти настройки недопустимы:\n\n{error}"
     },
     "remove_handler_title": "Удалить обработчик",
     "remove_handler_message": "Вы уверены, что хотите удалить '{name}'?"

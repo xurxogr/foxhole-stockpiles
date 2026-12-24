@@ -6,6 +6,7 @@ import pytest
 
 from foxhole_stockpiles.core.settings.sections.gui import GUISettings
 from foxhole_stockpiles.gui.widgets.config_tabs.gui_tab import GUITab
+from foxhole_stockpiles.i18n import set_language, t
 
 
 @pytest.fixture
@@ -134,3 +135,15 @@ def test_gui_tab_has_retranslate_method(gui_tab: GUITab) -> None:
     assert callable(gui_tab.retranslate)
     # Should not raise when called
     gui_tab.retranslate()
+
+
+def test_the_tab_opens_in_the_language_of_the_application(qtbot: Any) -> None:
+    """It used to be in English until the language changed."""
+    set_language("es")
+    try:
+        tab = GUITab()
+        qtbot.addWidget(tab)
+        assert tab.minimize_to_tray_input.text() == t("gui_tab.minimize_checkbox")
+        assert tab.window_group.title() == t("gui_tab.window_behavior_group")
+    finally:
+        set_language("en")

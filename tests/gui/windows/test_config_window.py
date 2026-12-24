@@ -1,5 +1,6 @@
 """Tests for ConfigWindow."""
 
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -708,3 +709,28 @@ class TestConfigWindowSizing:
     def test_key_press_none_event(self, config_window: ConfigWindow) -> None:
         """A None key event is a no-op."""
         config_window.keyPressEvent(None)
+
+
+def test_saving_keeps_what_fs_tools_saved_meanwhile(
+    config_window: ConfigWindow, mock_config_manager: MagicMock
+) -> None:
+    """The window was open while the other application changed the shared file."""
+    mock_config_manager.save_config.return_value = (True, "Success")
+    current = AppSettings()
+    saved = current.model_copy(
+        update={
+            "database_builder": current.database_builder.model_copy(
+                update={"catalog_file": Path("new.json")}
+            )
+        }
+    )
+    config_window.gui_tab.minimize_to_tray_input.setChecked(True)
+
+    with patch("foxhole_stockpiles.gui.windows.config_window.read_saved", return_value=saved):
+        config_window.save_settings()
+
+    written = mock_config_manager.save_config.call_args.args[0]
+    assert written.gui.minimize_to_tray is True
+    assert written.database_builder.catalog_file == Path("new.json")
+    assert config_window.clipboard_tab.get_catalog_file() == Path("new.json")
+    assert not config_window.has_changes()

@@ -3,6 +3,7 @@
 import os
 import re
 
+from pydantic import ValidationError
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -73,6 +74,8 @@ class OutputHandlerDialog(QDialog):
         """
         super().__init__(parent)
         self.handler_config = handler_config
+        # Only the configuration file has it, so it is kept as it is there.
+        self._include_header = True
         self.init_ui()
         if handler_config:
             self.load_handler(handler_config)
@@ -366,6 +369,8 @@ class OutputHandlerDialog(QDialog):
 
         # Load format setting
         self.format_input.setCurrentText(str(handler_config.format.type))
+        if isinstance(handler_config.format, CsvFormatSettings):
+            self._include_header = handler_config.format.include_header
         self.selection_group.load(
             public_stockpiles=handler_config.public_stockpiles,
             grouping=handler_config.grouping,
@@ -480,6 +485,17 @@ class OutputHandlerDialog(QDialog):
             )
             return
 
+        try:
+            self.get_handler_config()
+        except ValidationError as e:
+            reasons = "\n".join(error["msg"].removeprefix("Value error, ") for error in e.errors())
+            QMessageBox.warning(
+                self,
+                t("common.validation_error"),
+                t("output_tab.handler_dialog.settings_invalid", error=reasons),
+            )
+            return
+
         self.accept()
 
     def get_handler_config(self) -> OutputHandlerConfig:
@@ -506,9 +522,9 @@ class OutputHandlerDialog(QDialog):
         """
         match self.format_input.currentText():
             case "csv":
-                return CsvFormatSettings(type=OutputFormat.CSV)
+                return CsvFormatSettings(type=OutputFormat.CSV, include_header=self._include_header)
             case "tsv":
-                return CsvFormatSettings(type=OutputFormat.TSV)
+                return CsvFormatSettings(type=OutputFormat.TSV, include_header=self._include_header)
             case _:
                 return JsonFormatSettings()
 

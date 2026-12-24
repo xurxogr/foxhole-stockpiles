@@ -7,6 +7,7 @@ from unittest.mock import patch
 import pytest
 
 from foxhole_stockpiles.core.settings.sections import (
+    CsvFormatSettings,
     DiscordHandlerSettings,
     FileHandlerSettings,
     ImageHandlerSettings,
@@ -436,3 +437,42 @@ def test_image_language_that_does_not_exist_shows_english(qtbot: Any) -> None:
     qtbot.addWidget(widget)
 
     assert widget.image_group.appearance.language_input.currentData() == "en"
+
+
+@pytest.mark.parametrize(
+    ("url", "auth_type", "token"),
+    [("example.com/hook", "null", ""), ("https://example.com/hook", "bearer", "")],
+    ids=["no scheme", "no token"],
+)
+def test_webhook_settings_that_cannot_be_saved_keep_the_dialog_open(
+    qtbot: Any, url: str, auth_type: str, token: str
+) -> None:
+    """Accepting them would fail later, and lose everything typed in the dialog."""
+    dialog = OutputHandlerDialog()
+    qtbot.addWidget(dialog)
+    dialog.handler_type_input.setCurrentText(OutputHandlerType.WEBHOOK.value)
+    dialog.webhook_url_input.setText(url)
+    dialog.webhook_auth_type_input.setCurrentText(auth_type)
+    dialog.webhook_token_input.setText(token)
+
+    with (
+        patch.object(dialog_mod.QMessageBox, "warning") as warning,
+        patch.object(dialog, "accept") as accept,
+    ):
+        dialog._validate_and_accept()
+
+    warning.assert_called_once()
+    accept.assert_not_called()
+
+
+def test_editing_a_csv_output_keeps_its_choice_of_header(qtbot: Any) -> None:
+    """The dialog does not show it, so it must not change it either."""
+    config = OutputHandlerConfig(
+        name="table",
+        format=CsvFormatSettings(include_header=False),
+        handler=FileHandlerSettings(path="out.csv"),
+    )
+    dialog = OutputHandlerDialog(handler_config=config)
+    qtbot.addWidget(dialog)
+
+    assert dialog.get_handler_config() == config

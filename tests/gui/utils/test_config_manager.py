@@ -110,3 +110,14 @@ def test_config_manager_save_config_error_handling(tmp_path: Path) -> None:
 
     assert success is False
     assert "failed" in message.lower()
+
+
+def test_load_config_sees_what_another_application_saved() -> None:
+    """Another application shares the file, so a cached copy can be old."""
+    manager = ConfigManager()
+    loaded = manager.load_config()
+    other = loaded.model_copy(update={"gui": loaded.gui.model_copy(update={"language": "es"})})
+    config_file = Path(str(AppSettings.model_config["json_file"]))
+    config_file.write_text(other.model_dump_json(), encoding="utf-8")
+
+    assert manager.load_config().gui.language == "es"
