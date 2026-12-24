@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-24
+
 ### Changed
 - **Catalog and icon database updated for the game version of December 17**, with its 19 new
   items, vehicles and ammunition.
@@ -456,7 +458,8 @@ Initial beta release.
 - Test coverage >80%
 - CI/CD with GitHub Actions
 
-[Unreleased]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/xurxogr/foxhole-stockpiles/compare/v1.1.0...v1.2.0

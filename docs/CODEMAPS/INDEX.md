@@ -2,8 +2,8 @@
 
 # Foxhole Stockpiles — Codemap Index
 
-**Last Updated:** 2026-11-07
-**Version:** 1.4.0 | **Config schema:** v19 | **Python:** 3.12+
+**Last Updated:** 2026-12-24
+**Version:** 1.4.1 | **Config schema:** v19 | **Python:** 3.12+
 
 ## What it is
 
