@@ -24,24 +24,24 @@ classifiers = [
 requires-python = ">=3.12"
 dependencies = [
     # Core image processing libraries
-    "httpx>=0.28.1",
-    "numpy>=2.5.4",
+    "httpx>=0.29.0",
+    "numpy>=2.5.5",
     "pillow>=13.0.0",
-    "pydantic>=2.14.3",
-    "pydantic_settings>=2.16.2",
+    "pydantic>=2.14.4",
+    "pydantic_settings>=2.16.4",
     # Platform-appropriate config directory resolution
-    "platformdirs>=4.14.5",
+    "platformdirs>=4.16.0",
     # Clipboard access (shared by GUI and CLI clipboard scanning)
     "pyperclip>=1.11.0",
     # Google API
-    "google-api-python-client>=2.201.0",
+    "google-api-python-client>=2.204.1",
     "google-auth-httplib2>=0.4.4",
     "httplib2>=0.32.1",
-    "google-auth-oauthlib>=1.5.0",
+    "google-auth-oauthlib>=1.6.0",
     # PySide6 for GUI (LGPL, official Qt project)
-    "PySide6>=6.12.0",
+    "PySide6>=6.12.1",
     # CLI framework for fs-ocr
-    "typer>=0.28.0",
+    "typer>=0.29.5",
     # SAV file parsing (Rust implementation)
     "fs-sav>=0.4.1",
     # OCR engine (Rust implementation)
@@ -54,14 +54,14 @@ dependencies = [
 dev = [
     # Testing
     "pytest>=9.2.0",
-    "pytest-asyncio>=1.4.1.post1",
+    "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
-    "pytest-xdist>=3.8.0",
+    "pytest-xdist>=3.9.0",
     "pytest-qt>=4.5.0",
 
     # Code Quality & Formatting (dev-only)
-    "mypy>=2.4.1",
-    "ruff>=0.17.4",
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
     "pre-commit>=4.7.0",
 
 ]

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Catalog and icon database updated for the game version of December 17**, with its 19 new
   items, vehicles and ammunition.
 - fs-assets 0.5.2 and fs-ocr 1.1.1.
+- The rest of the dependencies updated to their latest versions.
 
 ### Fixed
 - **Crates of every aircraft are recognised.** Only those of the scout planes were: the
