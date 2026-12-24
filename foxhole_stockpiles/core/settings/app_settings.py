@@ -1,5 +1,6 @@
 """Application settings."""
 
+from pathlib import Path
 from typing import Any
 
 from pydantic import Field, model_validator
@@ -58,6 +59,25 @@ class AppSettings(BaseSettings):
         json_file=str(_config_path),
         hide_input_in_errors=True,  # the config holds webhook URLs and tokens
     )
+
+    @classmethod
+    def from_file(cls, path: Path) -> "AppSettings":
+        """Load the settings of a file, instead of those of the personal one.
+
+        Args:
+            path (Path): The JSON configuration file.
+
+        Returns:
+            AppSettings: Its settings. Environment variables still override them.
+        """
+
+        class _FileSettings(cls):  # type: ignore[valid-type, misc]
+            """The settings with another file."""
+
+            model_config = SettingsConfigDict(json_file=str(path))
+
+        settings: AppSettings = _FileSettings()
+        return settings
 
     @model_validator(mode="before")
     @classmethod

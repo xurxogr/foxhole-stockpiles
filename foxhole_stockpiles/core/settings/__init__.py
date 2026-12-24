@@ -10,6 +10,10 @@ from foxhole_stockpiles.core.settings.json_settings_source import Utf8JsonConfig
 logger = logging.getLogger(__name__)
 
 
+# The settings chosen for this process, instead of those of the personal file.
+_chosen: AppSettings | None = None
+
+
 @lru_cache
 def get_settings() -> AppSettings:
     """Get the settings.
@@ -17,7 +21,18 @@ def get_settings() -> AppSettings:
     Returns:
         AppSettings: The settings
     """
-    return AppSettings()
+    return AppSettings() if _chosen is None else _chosen
+
+
+def use_settings(settings: AppSettings) -> None:
+    """Make some settings the ones of the whole process.
+
+    Args:
+        settings (AppSettings): The settings, such as those of a command line option.
+    """
+    global _chosen
+    _chosen = settings
+    get_settings.cache_clear()
 
 
 def reload_settings() -> AppSettings:
@@ -43,4 +58,5 @@ __all__ = [
     "Utf8JsonConfigSettingsSource",
     "get_settings",
     "reload_settings",
+    "use_settings",
 ]

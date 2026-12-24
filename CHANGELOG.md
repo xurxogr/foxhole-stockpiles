@@ -51,7 +51,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once, a failed one is not called cancelled, the crate filter works without unchecking "All",
   the match controls keep the focus, a replaced icon is no longer shown as it was, windows
   already open use the new settings and closed ones free their memory.
-- The languages of fs-tools were missing when installed as a Python package.
+- **`--config` uses only that file.** It was mixed with your own configuration, so a scan could
+  end in your outputs, and an old file was not upgraded. Images are now drawn with the icons of
+  `--config` and `--database`.
+- `fs scan --output-destination webhook` and `sheets` send to those outputs of the configuration
+  instead of printing the result.
+- Google Sheets: spaces in the row format are accepted, and an unknown column is reported instead
+  of moving the rest to the left.
+- A new catalog is used without restarting.
+- A log level, format or file that is not valid no longer stops the program.
+- The languages were missing when installed as a Python package or started from another folder.
 - Stopping a monitor, or quitting, does not wait for the next check of the file.
 - The interface tab of the settings opens in your language.
 - An output is not called when its filter leaves out everything.

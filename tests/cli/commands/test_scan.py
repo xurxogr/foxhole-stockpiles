@@ -1,16 +1,25 @@
 """Tests for the ``fs scan`` command (``foxhole_stockpiles.cli.commands.scan``)."""
 
+import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import numpy as np
 import pytest
+import typer
 from typer.testing import CliRunner
 
 from foxhole_stockpiles.cli._settings import get_app_settings
 from foxhole_stockpiles.cli.commands import scan
-from foxhole_stockpiles.core.settings.sections.output import FileHandlerSettings
+from foxhole_stockpiles.core.settings import AppSettings, get_settings
+from foxhole_stockpiles.core.settings.config_migrator import ConfigMigrator
+from foxhole_stockpiles.core.settings.sections.output import (
+    FileHandlerSettings,
+    OutputHandlerConfig,
+    OutputSettings,
+    WebhookHandlerSettings,
+)
 from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.enums.output_destination import OutputDestination
 
@@ -509,3 +518,77 @@ class TestScanDatabaseValidation:
         )
 
         assert result.exit_code == 1
+
+
+class TestConfigFile:
+    """``--config`` replaces the personal configuration for the whole command."""
+
+    @staticmethod
+    def _personal(path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Write a personal configuration with its own database and output."""
+        path.write_text(
+            json.dumps(
+                {
+                    "config_version": ConfigMigrator.CURRENT_VERSION,
+                    "scanner": {"database_path": "personal.h5"},
+                    "output": {"handlers": [{"name": "Personal", "handler": {"type": "console"}}]},
+                }
+            )
+        )
+        monkeypatch.setitem(AppSettings.model_config, "json_file", str(path))
+
+    def test_it_is_not_mixed_with_the_personal_one(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The stockpiles used to go to the personal outputs."""
+        self._personal(tmp_path / "personal.json", monkeypatch)
+        other = tmp_path / "other.json"
+        other.write_text(json.dumps({"config_version": ConfigMigrator.CURRENT_VERSION}))
+
+        settings = get_app_settings(str(other))
+
+        assert settings.output.handlers == []
+        assert settings.scanner.database_path is None
+        assert get_settings() is settings
+
+    def test_an_old_one_is_migrated(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """The version of the personal one used to hide that it was old."""
+        self._personal(tmp_path / "personal.json", monkeypatch)
+        old = tmp_path / "old.json"
+        old.write_text(json.dumps({"notifications": {}, "scanner": {"debug_mode": True}}))
+
+        settings = get_app_settings(str(old))
+
+        assert settings.config_version == ConfigMigrator.CURRENT_VERSION
+
+    def test_the_environment_still_overrides_it(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """As with the personal one."""
+        monkeypatch.setenv("FS_LOGGING__LOG_LEVEL", "ERROR")
+        config = tmp_path / "config.json"
+        config.write_text('{"logging": {"log_level": "DEBUG"}}')
+
+        assert get_app_settings(str(config)).logging.log_level == "ERROR"
+
+
+class TestResolveOutput:
+    """Test suite for ``_resolve_output``."""
+
+    def test_a_webhook_is_the_configured_one(self) -> None:
+        """It used to be printed instead of sent."""
+        webhook = OutputHandlerConfig(
+            name="Mine", handler=WebhookHandlerSettings(url="https://example.com/hook")
+        )
+        configured = OutputSettings(handlers=[OutputHandlerConfig(name="Other"), webhook])
+
+        chosen = scan._resolve_output(configured, OutputDestination.WEBHOOK, None)
+
+        assert chosen.handlers == [webhook]
+
+    def test_no_sheet_configured_ends_the_command(self) -> None:
+        """There is nowhere to send it."""
+        with pytest.raises(typer.Exit) as error:
+            scan._resolve_output(OutputSettings(), OutputDestination.SHEETS, None)
+
+        assert error.value.exit_code == 2

@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import pytest
 
+from foxhole_stockpiles.core import settings as settings_module
 from foxhole_stockpiles.core.settings import get_settings
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
 
@@ -52,6 +53,8 @@ def isolate_app_settings(
     # JSON settings source treats it as absent and falls back to defaults.
     absent_config = tmp_path / "absent_fs_config.json"
     monkeypatch.setitem(AppSettings.model_config, "json_file", str(absent_config))
+
+    monkeypatch.setattr(settings_module, "_chosen", None)
 
     get_settings.cache_clear()
     try:

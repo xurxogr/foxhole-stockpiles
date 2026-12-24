@@ -3,13 +3,14 @@
 import asyncio
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import typer
 
 from foxhole_stockpiles.cli._settings import load_settings_or_exit
 from foxhole_stockpiles.core.image_io import read_bgr
 from foxhole_stockpiles.core.logging import setup_logging
+from foxhole_stockpiles.core.settings import use_settings
 from foxhole_stockpiles.core.settings.sections.output import (
     ConsoleHandlerSettings,
     FileHandlerSettings,
@@ -18,12 +19,18 @@ from foxhole_stockpiles.core.settings.sections.output import (
     OutputSettings,
     ReturnHandlerSettings,
 )
-from foxhole_stockpiles.core.settings.sections.scanner import ScannerSettings
 from foxhole_stockpiles.enums.item_faction import ItemFaction
 from foxhole_stockpiles.enums.output_destination import OutputDestination
+from foxhole_stockpiles.enums.output_handler_type import OutputHandlerType
 from foxhole_stockpiles.models.stockpile import Stockpile
 from foxhole_stockpiles.services.output_coordinator import OutputCoordinator
 from foxhole_stockpiles.services.scanner import Scanner
+
+# These need an address and credentials, which only the configuration has.
+_CONFIGURED_DESTINATIONS: Final[dict[OutputDestination, OutputHandlerType]] = {
+    OutputDestination.WEBHOOK: OutputHandlerType.WEBHOOK,
+    OutputDestination.SHEETS: OutputHandlerType.SHEETS,
+}
 
 app = typer.Typer(help="Scan stockpile screenshots to identify items.")
 
@@ -59,6 +66,39 @@ def _create_handler_config_for_destination(
         format=JsonFormatSettings(),
         handler=handler,
     )
+
+
+def _resolve_output(
+    configured: OutputSettings, destination: OutputDestination | None, output_file: Path | None
+) -> OutputSettings:
+    """Choose the outputs of the scan.
+
+    Args:
+        configured (OutputSettings): The outputs of the configuration.
+        destination (OutputDestination | None): The ``--output-destination``, if any.
+        output_file (Path | None): The ``--output-file``, if any.
+
+    Returns:
+        OutputSettings: The outputs to use.
+
+    Raises:
+        typer.Exit: With code 2 if the configuration has no output of that destination.
+    """
+    if destination is None:
+        if output_file is None:
+            return configured
+        destination = OutputDestination.FILE
+
+    handler_type = _CONFIGURED_DESTINATIONS.get(destination)
+    if handler_type is None:
+        handler = _create_handler_config_for_destination(destination, output_file)
+        return OutputSettings(handlers=[handler])
+
+    handlers = [x for x in configured.handlers if x.handler.type == handler_type]
+    if not handlers:
+        typer.echo(f"Error: The configuration has no '{destination}' output", err=True)
+        raise typer.Exit(code=2)
+    return OutputSettings(handlers=handlers)
 
 
 async def _run(
@@ -110,6 +150,10 @@ async def _run(
         typer.echo(f"Error: Database path is not a file: {database_path}", err=True)
         raise typer.Exit(code=1)
 
+    output_settings = _resolve_output(
+        configured=settings.output, destination=output_destination, output_file=output_file
+    )
+
     # Fail fast if the image is missing before the expensive imread.
     if not Path(image).exists():
         typer.echo(f"Error: File '{image}' does not exist", err=True)
@@ -120,16 +164,6 @@ async def _run(
     if image_array is None:
         typer.echo(f"Error: Could not load image from '{image}'", err=True)
         raise typer.Exit(code=1)
-
-    # Determine output settings.
-    if output_destination:
-        handler_config = _create_handler_config_for_destination(output_destination, output_file)
-        output_settings = OutputSettings(handlers=[handler_config])
-    elif output_file:
-        handler_config = _create_handler_config_for_destination(OutputDestination.FILE, output_file)
-        output_settings = OutputSettings(handlers=[handler_config])
-    else:
-        output_settings = settings.output
 
     log_level = "WARNING" if quiet else "DEBUG" if verbose else settings.logging.log_level
     logging_settings = settings.logging.model_copy(
@@ -143,9 +177,9 @@ async def _run(
     faction_filter = ItemFaction.from_string(faction)
 
     try:
-        scanner_settings: ScannerSettings = settings.scanner.model_copy(
-            update={"database_path": database_path}
-        )
+        scanner_settings = settings.scanner.model_copy(update={"database_path": database_path})
+        # The outputs that draw icons read the database of the settings.
+        use_settings(settings.model_copy(update={"scanner": scanner_settings}))
 
         scanner = Scanner(scanner_settings)
         stockpile: Stockpile = await scanner.scan(image_array, faction=faction_filter)
@@ -180,7 +214,10 @@ def scan(
         False, "--quiet", help="Suppress all output except errors and warnings."
     ),
     output_destination: OutputDestination | None = typer.Option(
-        None, "--output-destination", help="Output destination (default: return)."
+        None,
+        "--output-destination",
+        help="Output destination (default: the outputs of the configuration). "
+        "'webhook' and 'sheets' use the outputs of that type of the configuration.",
     ),
     output_file: Path | None = typer.Option(
         None,

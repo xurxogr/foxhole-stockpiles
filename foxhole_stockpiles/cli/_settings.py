@@ -6,7 +6,7 @@ from pathlib import Path
 import typer
 
 from foxhole_stockpiles.core.logging import setup_logging
-from foxhole_stockpiles.core.settings import AppSettings, get_settings
+from foxhole_stockpiles.core.settings import AppSettings, get_settings, use_settings
 from foxhole_stockpiles.core.settings.sections.output import (
     FileHandlerSettings,
     JsonFormatSettings,
@@ -18,9 +18,8 @@ from foxhole_stockpiles.core.settings.sections.output import (
 def get_app_settings(config_file: str | None = None) -> AppSettings:
     """Get application settings, optionally from a specified JSON config file.
 
-    When ``config_file`` is given it is parsed as JSON and passed to
-    ``AppSettings`` as init values (highest-priority source), so its contents
-    override the defaults and run through config migration.
+    A given ``config_file`` replaces the personal one, and becomes the settings of
+    the whole process.
 
     Args:
         config_file (str | None): Path to a JSON configuration file. If None,
@@ -48,7 +47,9 @@ def get_app_settings(config_file: str | None = None) -> AppSettings:
     if not isinstance(data, dict):
         raise ValueError(f"Config file must contain a JSON object: {config_file}")
 
-    return AppSettings(**data)
+    settings = AppSettings.from_file(path)
+    use_settings(settings)
+    return settings
 
 
 def load_settings_or_exit(config_file: str | None) -> AppSettings:
