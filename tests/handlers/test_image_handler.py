@@ -106,6 +106,30 @@ async def test_a_failed_write_is_retried_with_the_next_batch(tmp_path: Path) -> 
     assert coordinator._undelivered[0]
 
 
+@pytest.mark.asyncio
+async def test_a_very_long_name_is_saved(tmp_path: Path) -> None:
+    """A name longer than a file name can be does not make the image fail."""
+    await _handler(tmp_path / "{stockpile_name}.png").handle([_stockpile("A" * 900)])
+
+    assert len(list(tmp_path.iterdir())) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_failed_image_does_not_hold_back_the_rest(tmp_path: Path) -> None:
+    """Only what could not be saved is sent again."""
+    (tmp_path / "bad.png").mkdir()
+    batch = [_stockpile("bad"), _stockpile("good")]
+    config = OutputHandlerConfig(
+        name="image", handler=ImageHandlerSettings(path=str(tmp_path / "{stockpile_name}.png"))
+    )
+    coordinator = OutputCoordinator(OutputSettings(handlers=[config]))
+
+    await coordinator.handle_output(batch)
+
+    assert (tmp_path / "good.png").is_file()
+    assert list(coordinator._undelivered[0].values()) == batch[:1]
+
+
 def test_settings_load_from_json_with_their_type() -> None:
     """The handler type selects these settings."""
     config = OutputHandlerConfig.model_validate(

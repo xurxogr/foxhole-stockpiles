@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catalog marked the rest as not cratable, so the database had no icon for their crates.
 - **Scanning the same screenshot always gives the same items.** One at the start of the list,
   usually Maintenance Supplies, was sometimes read as a tank (fs-ocr 1.1.1).
+- A stockpile whose name was too long for a file name stopped the image output until the
+  next start. Long names are cut in paths, and an image that cannot be saved no longer
+  holds back the rest.
 - Configurations written by a test build that kept the time of the last Discord post are
   migrated instead of rejected.
 - `fs-tools` says why the configuration cannot be loaded, instead of **File → Configuration**

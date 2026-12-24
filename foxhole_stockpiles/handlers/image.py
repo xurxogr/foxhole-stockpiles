@@ -37,7 +37,8 @@ def _free_path(path: Path, taken: set[Path]) -> Path:
 class ImageOutputHandler(BaseOutputDestinationHandler):
     """Saves each stockpile as one PNG per page.
 
-    A failure is raised, so the coordinator keeps the batch for the next send.
+    One that cannot be saved does not hold back the rest, and only that one is saved
+    again with the next batch.
     """
 
     def __init__(self, image_settings: ImageHandlerSettings) -> None:
@@ -47,6 +48,7 @@ class ImageOutputHandler(BaseOutputDestinationHandler):
             image_settings (ImageHandlerSettings): Where and how to save the images.
         """
         self._settings = image_settings
+        self._undelivered: list[Stockpile] = []
 
     async def handle(self, stockpiles: list[Stockpile], **kwargs: Any) -> None:
         """Save the images of some stockpiles.
@@ -55,25 +57,60 @@ class ImageOutputHandler(BaseOutputDestinationHandler):
             stockpiles (list[Stockpile]): The stockpiles.
             **kwargs: Not used by this handler.
         """
+        self._undelivered = []
         if not stockpiles:
             logger.warning("No stockpiles to draw, skipping image output")
             return
-        await asyncio.to_thread(self._save_all, stockpiles)
+        self._undelivered = await asyncio.to_thread(self._save_all, stockpiles)
 
-    def _save_all(self, stockpiles: list[Stockpile]) -> None:
+    def undelivered(self, batch: list[Stockpile]) -> list[Stockpile]:
+        """Tell which stockpiles were not saved.
+
+        Args:
+            batch (list[Stockpile]): What ``handle`` received.
+
+        Returns:
+            list[Stockpile]: The ones to save again with the next batch.
+        """
+        return self._undelivered
+
+    def _save_all(self, stockpiles: list[Stockpile]) -> list[Stockpile]:
         """Draw and write the images, outside the event loop.
 
         Args:
             stockpiles (list[Stockpile]): The stockpiles.
+
+        Returns:
+            list[Stockpile]: The ones that could not be saved.
         """
+        failed: list[Stockpile] = []
         template = with_extension(path=self._settings.path, extension=_EXTENSION)
         taken: set[Path] = set()
         for stockpile in stockpiles:
-            filled = fill_path_template(template=template, stockpiles=[stockpile])
-            pages = render_stockpile(settings=self._settings, stockpile=stockpile)
-            for page in pages:
-                path = _free_path(path=Path(filled), taken=taken)
-                taken.add(path)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(page)
-                logger.debug("Image saved to: %s", path)
+            try:
+                taken = taken | self._save(stockpile=stockpile, template=template, taken=taken)
+            except Exception as e:  # noqa: BLE001 - one failure must not hold back the rest
+                logger.error("Could not save the image of %r: %s", stockpile.name, e)
+                failed = [*failed, stockpile]
+        return failed
+
+    def _save(self, stockpile: Stockpile, template: str, taken: set[Path]) -> set[Path]:
+        """Draw and write the pages of one stockpile.
+
+        Args:
+            stockpile (Stockpile): The stockpile.
+            template (str): The path, with its placeholders.
+            taken (set[Path]): The paths of the images already saved in this batch.
+
+        Returns:
+            set[Path]: The paths of its images.
+        """
+        saved: set[Path] = set()
+        filled = Path(fill_path_template(template=template, stockpiles=[stockpile]))
+        for page in render_stockpile(settings=self._settings, stockpile=stockpile):
+            path = _free_path(path=filled, taken=taken | saved)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(page)
+            saved.add(path)
+            logger.debug("Image saved to: %s", path)
+        return saved
