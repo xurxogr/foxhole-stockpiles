@@ -233,3 +233,32 @@ def test_a_merge_of_stockpiles_is_named_by_its_name() -> None:
     merged = Stockpile(name="Westgate", items=[StockpileItem(code="X", quantity=1)])
 
     assert SheetsOutputHandler(settings).stockpiles_to_rows([merged]) == [["Westgate"]]
+
+
+def test_spaces_between_columns_are_accepted(sample_stockpile: Stockpile) -> None:
+    """Each column after a space used to be left out."""
+    spaced = SheetsHandlerSettings(creds_path="mock", row_format="item_code_name, item_quantity")
+    plain = SheetsHandlerSettings(creds_path="mock", row_format="item_code_name,item_quantity")
+
+    rows = SheetsOutputHandler(spaced).stockpiles_to_rows([sample_stockpile])
+
+    assert rows == SheetsOutputHandler(plain).stockpiles_to_rows([sample_stockpile])
+    assert rows is not None and len(rows[0]) == 2
+
+
+@pytest.mark.asyncio
+async def test_an_unknown_column_is_reported(sample_stockpile: Stockpile) -> None:
+    """Without it, the rest would be written one column to the left."""
+    settings = SheetsHandlerSettings(
+        creds_path="mock",
+        spreadsheet_url=_VALID_URL,
+        sheet_id="Sheet1",
+        start_cell="A1",
+        row_format="item_code_name,quantity",
+    )
+    handler = SheetsOutputHandler(settings)
+
+    result = await handler.handle([sample_stockpile])
+
+    assert result == {"message": "Row format has unknown columns: quantity"}
+    assert handler.failure == result["message"]

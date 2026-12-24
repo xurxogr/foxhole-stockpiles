@@ -80,7 +80,9 @@ class SheetsOutputHandler(BaseOutputDestinationHandler):
         self._spreadsheet_url = sheets_settings.spreadsheet_url
         self._sheet_id = sheets_settings.sheet_id
         self._start_cell = sheets_settings.start_cell
-        self._row_format = sheets_settings.row_format
+        self._columns = [
+            name.strip() for name in (sheets_settings.row_format or "").split(",") if name.strip()
+        ]
 
     def _config_problem(self) -> str | None:
         """Find what makes the configuration unusable.
@@ -96,8 +98,12 @@ class SheetsOutputHandler(BaseOutputDestinationHandler):
             return "Sheet ID missing"
         if self._start_cell is None or not self._start_cell.strip():
             return "Start cell missing"
-        if self._row_format is None or not self._row_format.strip():
+        if not self._columns:
             return "Row format missing"
+        # Leaving a column out would write the next ones in the wrong place.
+        unknown = [name for name in self._columns if name not in _CELL_VALUES]
+        if unknown:
+            return f"Row format has unknown columns: {', '.join(unknown)}"
         return None
 
     def _append_rows(self, creds: Credentials, rows: list[Any] | None) -> None:
@@ -141,9 +147,9 @@ class SheetsOutputHandler(BaseOutputDestinationHandler):
         Returns:
             dict[str, Any]: Append response data
         """
-        problem = self._config_problem()
-        if problem is not None:
-            return {"message": problem}
+        self.failure = self._config_problem() or ""
+        if self.failure:
+            return {"message": self.failure}
 
         try:
             creds = await asyncio.to_thread(self._credentials.load)
@@ -177,12 +183,10 @@ class SheetsOutputHandler(BaseOutputDestinationHandler):
         Returns:
             list[Any] | None: Stockpiles in cell format, or None without a row format.
         """
-        if self._row_format is None or not self._row_format.strip():
+        if not self._columns:
             return None
 
-        columns = [
-            _CELL_VALUES[name] for name in self._row_format.split(",") if name in _CELL_VALUES
-        ]
+        columns = [_CELL_VALUES[name] for name in self._columns]
         return [
             [self._safe_cell(column(stockpile, item)) for column in columns]
             for stockpile in stockpiles

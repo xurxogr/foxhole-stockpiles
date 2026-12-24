@@ -5,6 +5,7 @@ import logging
 import re
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from pydantic import BaseModel
@@ -74,14 +75,17 @@ class CatalogService:
         self._catalog_path = catalog_path
         self._catalog: dict[str, CatalogEntry] = {}
         self._loaded = False
+        self._lock = Lock()
 
     def _load(self) -> None:
-        """Load catalog from file. Called lazily on first access."""
-        if self._loaded:
-            return
+        """Load the catalog on first access. Other threads wait until it is complete."""
+        with self._lock:
+            if not self._loaded:
+                self._read_catalog()
+                self._loaded = True
 
-        self._loaded = True
-
+    def _read_catalog(self) -> None:
+        """Read the catalog file, leaving the catalog empty if it cannot be read."""
         if not self._catalog_path:
             logger.debug("No catalog path configured, display names will use codes")
             return
@@ -96,7 +100,7 @@ class CatalogService:
 
             for item in catalog_data:
                 code = item.get("CodeName")
-                display_name = item.get("DisplayName", code)
+                display_name = item.get("DisplayName") or code
                 if code:
                     self._catalog[code] = CatalogEntry(
                         code=code,
@@ -143,12 +147,30 @@ class CatalogService:
         return entry.category if entry else None
 
 
-@lru_cache
-def get_catalog_service() -> CatalogService:
-    """Get a process-wide cached catalog service built from current settings.
+@lru_cache(maxsize=1)
+def _get_service(catalog_path: Path | None, modified_ns: int | None) -> CatalogService:
+    """Get the service of a version of the catalog file.
+
+    Args:
+        catalog_path (Path | None): The catalog file.
+        modified_ns (int | None): When it was modified, so that a new one is read.
 
     Returns:
-        CatalogService: A catalog service using the configured catalog file.
+        CatalogService: Its service.
+    """
+    return CatalogService(catalog_path=catalog_path)
+
+
+def get_catalog_service() -> CatalogService:
+    """Get the service of the configured catalog, shared by the whole process.
+
+    Returns:
+        CatalogService: The service, which follows the changes of the settings and
+            of the file.
     """
     catalog_path = get_settings().database_builder.catalog_file
-    return CatalogService(catalog_path=catalog_path)
+    try:
+        modified_ns = catalog_path.stat().st_mtime_ns if catalog_path else None
+    except OSError:
+        modified_ns = None
+    return _get_service(catalog_path=catalog_path, modified_ns=modified_ns)

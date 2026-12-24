@@ -22,7 +22,7 @@ def get_bundled_resource_path(relative_path: str) -> Path:
 
     When running as a PyInstaller bundle, resources are extracted to a temporary
     directory (sys._MEIPASS). This function resolves the correct path for both
-    development mode (relative to current directory) and frozen mode.
+    development mode (relative to the folder of the packages) and frozen mode.
 
     Args:
         relative_path (str): Path relative to project root (e.g., "translations").
@@ -37,8 +37,8 @@ def get_bundled_resource_path(relative_path: str) -> Path:
         # Running as PyInstaller bundle - use _MEIPASS
         base_path = Path(sys._MEIPASS)  # type: ignore[attr-defined]
     else:
-        # Development mode - use current working directory
-        base_path = Path.cwd()
+        # The folder that holds the packages, wherever the application is started from.
+        base_path = Path(__file__).resolve().parents[2]
 
     return base_path / relative_path
 

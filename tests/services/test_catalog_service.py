@@ -1,11 +1,20 @@
 """Tests for CatalogService."""
 
 import json
+import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
+from unittest.mock import patch
 
 import pytest
 
-from foxhole_stockpiles.services.catalog_service import CatalogEntry, CatalogService
+from foxhole_stockpiles.core.settings import AppSettings, use_settings
+from foxhole_stockpiles.services.catalog_service import (
+    CatalogEntry,
+    CatalogService,
+    get_catalog_service,
+)
 
 
 class TestCatalogEntry:
@@ -221,3 +230,50 @@ class TestNamesByLanguage:
     def test_an_unknown_item_is_its_code(self, service: CatalogService) -> None:
         """In any language."""
         assert service.get_display_name("Nope", language="de") == "Nope"
+
+
+class TestGetCatalogService:
+    """The catalog shared by the whole process."""
+
+    @staticmethod
+    def _write(path: Path, name: str) -> None:
+        path.write_text(json.dumps([{"CodeName": "A", "DisplayName": name}]), encoding="utf-8")
+
+    def test_it_follows_the_file_and_the_settings(self, tmp_path: Path) -> None:
+        """The first catalog used to stay until the application was restarted."""
+        first, second = tmp_path / "first.json", tmp_path / "second.json"
+        self._write(first, name="One")
+        self._write(second, name="Two")
+
+        use_settings(AppSettings(database_builder={"catalog_file": first}))  # type: ignore[arg-type]
+        assert get_catalog_service().get_display_name("A") == "One"
+        assert get_catalog_service() is get_catalog_service()
+
+        self._write(first, name="Changed")
+        os.utime(first, ns=(1, 1))
+        assert get_catalog_service().get_display_name("A") == "Changed"
+
+        use_settings(AppSettings(database_builder={"catalog_file": second}))  # type: ignore[arg-type]
+        assert get_catalog_service().get_display_name("A") == "Two"
+
+    def test_other_threads_wait_for_the_catalog(self, tmp_path: Path) -> None:
+        """They used to see it empty while the first one was reading it."""
+        path = tmp_path / "catalog.json"
+        self._write(path, name="One")
+        service = CatalogService(path)
+        reading, go_on = Event(), Event()
+        read = service._read_catalog
+
+        def slow_read() -> None:
+            reading.set()
+            go_on.wait(timeout=5)
+            read()
+
+        with patch.object(service, "_read_catalog", slow_read), ThreadPoolExecutor() as pool:
+            first = pool.submit(service.get_display_name, "A")
+            reading.wait(timeout=5)
+            other = pool.submit(service.get_display_name, "A")
+            with pytest.raises(TimeoutError):
+                other.result(timeout=0.1)
+            go_on.set()
+            assert first.result(timeout=5) == other.result(timeout=5) == "One"

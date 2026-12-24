@@ -206,7 +206,7 @@ the values of each stockpile. In the window, the `?` button beside each of those
 | `spreadsheet_url` | string | Yes | URL of the target spreadsheet |
 | `sheet_id` | string\|null | No | Worksheet/tab ID within the spreadsheet |
 | `start_cell` | string\|null | No | Anchor cell where writing begins (e.g. `"A1"`) |
-| `row_format` | object\|null | No | Row layout settings controlling how values are written |
+| `row_format` | string\|null | Yes | The columns of each row, separated by commas: `timestamp`, `timestamp_datetime`, `structure_type`, `region`, `structure_x`, `structure_y`, `stockpile_name`, `item_code_name`, `item_display_name`, `item_quantity`, `item_crated`, `NONE` (empty). A name that does not exist is reported and nothing is written |
 
 **Image and Discord Handlers** - Draw each stockpile as an image and save it (`"image"`) or
 post it to a Discord webhook (`"discord"`). See [Images and Discord](images-and-discord.md).

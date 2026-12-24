@@ -62,13 +62,6 @@ def test_no_text_column_can_carry_a_live_formula(column: str) -> None:
     assert rows == [["'" + _FORMULA]]
 
 
-def test_unknown_column_is_skipped() -> None:
-    """A column name the handler does not know adds no cell."""
-    handler = SheetsOutputHandler(_settings(row_format="item_quantity,bogus,item_code_name"))
-
-    assert handler.stockpiles_to_rows([Stockpile(items=[_ITEM])]) == [[1, "Rifle"]]
-
-
 @pytest.mark.asyncio
 async def test_mock_is_not_a_way_around_authentication() -> None:
     """The creds path 'mock' gets no special treatment in production code."""

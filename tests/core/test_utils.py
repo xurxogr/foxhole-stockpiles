@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
+import foxhole_stockpiles
 from foxhole_stockpiles.core.utils import (
     auto_detect_savefile,
     find_mapdata_file,
@@ -46,8 +47,8 @@ class TestGetBundledResourcePath:
     def test_bundled_resource_path_dev_mode(self) -> None:
         """Test getting bundled resource path in development mode."""
         with patch("foxhole_stockpiles.core.utils.is_frozen", return_value=False):
-            result = get_bundled_resource_path("tessdata")
-            assert result == Path.cwd() / "tessdata"
+            result = get_bundled_resource_path("foxhole_stockpiles")
+            assert result == Path(foxhole_stockpiles.__file__).parent
 
     def test_bundled_resource_path_frozen_mode(self) -> None:
         """Test getting bundled resource path in frozen mode."""

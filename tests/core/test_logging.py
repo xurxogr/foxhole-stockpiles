@@ -333,3 +333,41 @@ class TestSetupLogging:
             if getattr(h, "name", None) == APP_STREAM_HANDLER_NAME
         )
         assert count == 1
+
+
+class TestInvalidSettings:
+    """What the user wrote wrong never keeps the application from starting."""
+
+    def test_a_lowercase_level(self, clean_root_logger: logging.Logger) -> None:
+        """It used to fail."""
+        setup_logging(LoggingSettings(log_level="debug", loggers={"some.logger": "error"}))
+
+        assert clean_root_logger.level == logging.DEBUG
+        assert logging.getLogger("some.logger").level == logging.ERROR
+
+    def test_an_unknown_level_is_info(self, clean_root_logger: logging.Logger) -> None:
+        """There is no level with that name."""
+        setup_logging(LoggingSettings(log_level="chatty"))
+
+        assert clean_root_logger.level == logging.INFO
+
+    @pytest.mark.parametrize("log_format", ["no fields", "%(message", "%(unknown)s %(message)s"])
+    def test_a_wrong_format_is_the_default_one(
+        self, log_format: str, clean_root_logger: logging.Logger, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """The lines are still written."""
+        setup_logging(LoggingSettings(log_format=log_format))
+        logging.getLogger("some").info("a line")
+
+        assert "a line" in capsys.readouterr().out
+
+    def test_a_file_that_cannot_be_written(
+        self,
+        tmp_path: Path,
+        clean_root_logger: logging.Logger,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """The log goes to the console, and says why."""
+        setup_logging(LoggingSettings(log_file=str(tmp_path)))
+
+        assert "Could not write the log" in capsys.readouterr().out
