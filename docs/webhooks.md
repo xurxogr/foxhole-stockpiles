@@ -103,8 +103,8 @@ and omit per-item `x`/`y` pixel coordinates. Stockpiles copied from the game (Ct
 
 ### Expected response
 
-Your endpoint should return JSON. The scanner logs the response but does **not**
-retry on HTTP errors.
+Your endpoint should return JSON, which the application shows. See
+[Retry behavior](#retry-behavior) for what happens on HTTP errors.
 
 ```json
 { "message": "Stockpile received successfully" }
@@ -115,7 +115,11 @@ retry on HTTP errors.
 The webhook connector retries only on **connection timeouts**:
 - Max retries: 3
 - Delay between retries: 2 seconds
-- Does **not** retry on HTTP 4xx/5xx responses.
+- Does **not** retry at once on HTTP 4xx/5xx responses.
+
+What was not delivered goes again with the next send, while the application is open. If the
+endpoint refuses the data itself (HTTP 400, 413 or 422), each stockpile of the batch is sent on
+its own instead, and those refused again are reported and not sent anymore.
 
 ## Testing webhooks
 

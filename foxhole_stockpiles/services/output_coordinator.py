@@ -50,6 +50,23 @@ def _sources_of(groups: list[StockpileGroup], undelivered: list[Stockpile]) -> l
     ]
 
 
+def _pending_key(stockpile: Stockpile) -> str:
+    """Tell apart the stockpiles that wait to be sent again.
+
+    A screenshot does not say where the stockpile is, so the ones of two towns look
+    the same: each is kept, as replacing one would lose it.
+
+    Args:
+        stockpile (Stockpile): The stockpile, which must be kept while its key is used.
+
+    Returns:
+        str: The same key for each version of a stockpile whose place is known.
+    """
+    if stockpile.hex is None and stockpile.coords is None:
+        return f"unplaced:{id(stockpile)}"
+    return stockpile.to_key()
+
+
 class OutputCoordinator:
     """Coordinates output handling by delegating to multiple configured handlers."""
 
@@ -170,6 +187,9 @@ class OutputCoordinator:
         result: OutputResponse = None
         try:
             groups = select_for_output(handler_config=handler_config, stockpiles=batch)
+            if batch and not groups:
+                self.logger.debug("Handler '%s' leaves out the whole batch", handler_config.name)
+                return result, []
             handler = self._create_handler(handler_config)
         except Exception as e:  # noqa: BLE001 - one handler's failure must not block the rest
             self.logger.error("Handler '%s' could not be created: %s", handler_config.name, e)
@@ -200,7 +220,7 @@ class OutputCoordinator:
         undelivered = self._undelivered.get(position)
         if not undelivered:
             return stockpiles
-        merged = {**undelivered, **{stockpile.to_key(): stockpile for stockpile in stockpiles}}
+        merged = {**undelivered, **{_pending_key(stockpile): stockpile for stockpile in stockpiles}}
         return list(merged.values())
 
     def _track_delivery(self, position: int, name: str, undelivered: list[Stockpile]) -> None:
@@ -214,7 +234,9 @@ class OutputCoordinator:
         if not undelivered:
             self._undelivered.pop(position, None)
             return
-        self._undelivered[position] = {stockpile.to_key(): stockpile for stockpile in undelivered}
+        self._undelivered[position] = {
+            _pending_key(stockpile): stockpile for stockpile in undelivered
+        }
         self.logger.warning(
             "Handler '%s' did not deliver %d stockpile(s); they go again with the next batch",
             name,

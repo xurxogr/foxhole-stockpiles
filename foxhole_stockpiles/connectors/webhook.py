@@ -18,6 +18,9 @@ F = TypeVar("F", bound=Callable[..., Any])
 # Longest part of a non-JSON answer passed on to the user interface.
 MAX_ERROR_BODY_CHARS: Final[int] = 500
 
+# What a server answers when it will never accept the data: malformed, too large, invalid.
+_REFUSED_STATUSES: Final[frozenset[int]] = frozenset({400, 413, 422})
+
 _LOOPBACK_HOSTS: Final[frozenset[str]] = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
@@ -104,6 +107,8 @@ class WebhookConnector:
         self._client = AsyncClient(timeout=30.0)
         # False after a send whose data did not reach the endpoint.
         self.delivered = True
+        # True after a send that the endpoint refused because of its data.
+        self.refused = False
         self._warn_if_token_unencrypted()
 
     def _warn_if_token_unencrypted(self) -> None:
@@ -211,6 +216,7 @@ class WebhookConnector:
         headers = self._build_auth_headers(token)
         return_data: list[str] = []
         self.delivered = True
+        self.refused = False
 
         try:
             response = await self._client.post(
@@ -223,6 +229,7 @@ class WebhookConnector:
                 return_data = self._extract_response_messages(res_data)
             except httpx.HTTPStatusError as e:
                 self.delivered = False
+                self.refused = e.response.status_code in _REFUSED_STATUSES
                 return [f"HTTP {e.response.status_code} error from server"]
             except ValueError:
                 return [f"HTTP {response.status_code}: {response.text[:MAX_ERROR_BODY_CHARS]}"]

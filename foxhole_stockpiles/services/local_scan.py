@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +43,8 @@ class LocalScanService:
         """
         self._scanner = build_scanner(settings.scanner)
         self._output_coordinator = OutputCoordinator(output_settings=settings.output)
+        # Each scan runs in its own thread, and the coordinator tracks what is pending.
+        self._output_lock = threading.Lock()
 
     def scan(
         self,
@@ -63,5 +66,6 @@ class LocalScanService:
         """
         faction_filter = faction if faction != ItemFaction.NEUTRAL else None
         stockpile = self._scanner.scan_sync(image, faction=faction_filter)
-        response = asyncio.run(self._output_coordinator.handle_output(stockpiles=[stockpile]))
+        with self._output_lock:
+            response = asyncio.run(self._output_coordinator.handle_output(stockpiles=[stockpile]))
         return stockpile, response

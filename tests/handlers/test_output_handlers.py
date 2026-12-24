@@ -541,7 +541,7 @@ class TestWebhookOutputHandler:
         webhook_response = {"status": "success", "id": "12345"}
 
         with patch("foxhole_stockpiles.handlers.webhook.WebhookConnector") as mock_connector_class:
-            mock_connector = Mock()
+            mock_connector = Mock(delivered=True, refused=False)
             mock_connector.send_stockpile = AsyncMock(return_value=webhook_response)
             mock_connector_class.return_value = mock_connector
 
@@ -568,7 +568,7 @@ class TestWebhookOutputHandler:
         webhook_response = {"status": "success", "id": "12345"}
 
         with patch("foxhole_stockpiles.handlers.webhook.WebhookConnector") as mock_connector_class:
-            mock_connector = Mock()
+            mock_connector = Mock(delivered=True, refused=False)
             mock_connector.send_stockpile = AsyncMock(return_value=webhook_response)
             mock_connector_class.return_value = mock_connector
 
@@ -613,7 +613,7 @@ class TestWebhookOutputHandler:
         webhook_response = {"status": "success", "count": 2}
 
         with patch("foxhole_stockpiles.handlers.webhook.WebhookConnector") as mock_connector_class:
-            mock_connector = Mock()
+            mock_connector = Mock(delivered=True, refused=False)
             mock_connector.send_stockpile = AsyncMock(return_value=webhook_response)
             mock_connector_class.return_value = mock_connector
 
