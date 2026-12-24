@@ -13,40 +13,48 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    name: Lint, test and build
-    uses: ./.github/workflows/ci.yml
-    secrets: inherit
-
-  release:
-    name: Build and publish Windows executables
-    needs: ci
-    timeout-minutes: 30
-    runs-on: windows-latest
-    permissions:
-      contents: write  # needed to create the release and upload assets
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Compare the tag with the version of the application
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' foxhole_stockpiles/__init__.py)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME and the version is $version"
+            exit 1
+          fi
+
+  ci:
+    name: Lint, test and build
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  release:
+    name: Publish the Windows executables
+    needs: ci
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # needed to create the release and upload assets
+    steps:
+      # The ones that CI built and tested: no code of the project runs with this permission.
+      - name: Download the executables
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          python-version: '3.12'
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-
-      - name: Install the locked dependencies
-        run: uv sync --frozen --extra capture --extra build
-
-      - name: Build executables
-        run: uv run --frozen python build_fs.py
+          pattern: '*-windows-exe'
+          merge-multiple: true
+          path: dist
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             dist/fs.exe
             dist/fs-tools.exe
