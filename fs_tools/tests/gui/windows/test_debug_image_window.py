@@ -240,15 +240,6 @@ class TestDebugImageWindowUI:
         """
         assert debug_window.screenshot_label is not None
 
-    def test_comparison_layout_exists(self, debug_window: DebugImageWindow) -> None:
-        """Test that comparison layout is created.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        assert debug_window.comparison_layout is not None
-        assert debug_window.comparison_widget is not None
-
     def test_groups_have_correct_titles(self, debug_window: DebugImageWindow) -> None:
         """Test that group boxes have correct titles.
 
@@ -257,7 +248,7 @@ class TestDebugImageWindowUI:
         """
         assert debug_window.items_group.title() == t("debug_viewer.detected_items")
         assert debug_window.screenshot_group.title() == t("debug_viewer.screenshot")
-        assert debug_window.comparison_group.title() == t("debug_viewer.icon_comparison")
+        assert debug_window.comparison_panel.title() == t("debug_viewer.icon_comparison")
 
 
 class TestDebugImageWindowBrowse:
@@ -574,7 +565,7 @@ class TestDebugImageWindowComparison:
         """
         debug_window.all_databases = {}
 
-        with patch.object(debug_window, "_clear_comparison") as mock_clear:
+        with patch.object(debug_window.comparison_panel, "clear") as mock_clear:
             debug_window._update_comparison(mock_detected_icon)
 
             mock_clear.assert_called_once()
@@ -595,28 +586,10 @@ class TestDebugImageWindowComparison:
         debug_window.all_databases = {SupportedResolution.R_1080: mock_database}
         debug_window.scan_result = None
 
-        with patch.object(debug_window, "_clear_comparison") as mock_clear:
+        with patch.object(debug_window.comparison_panel, "clear") as mock_clear:
             debug_window._update_comparison(mock_detected_icon)
 
             mock_clear.assert_called_once()
-
-    def test_clear_comparison(self, debug_window: DebugImageWindow) -> None:
-        """Test clearing comparison panel.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        # Add some widgets
-        from PySide6.QtWidgets import QLabel
-
-        debug_window.comparison_layout.addWidget(QLabel("Test"))
-        debug_window.comparison_layout.addWidget(QLabel("Test2"))
-
-        assert debug_window.comparison_layout.count() == 2
-
-        debug_window._clear_comparison()
-
-        assert debug_window.comparison_layout.count() == 0
 
     def test_update_comparison_with_databases_and_templates(
         self,
@@ -642,8 +615,8 @@ class TestDebugImageWindowComparison:
         # Should add widgets to comparison layout
         debug_window._update_comparison(mock_detected_icon)
 
-        # Should have added widgets: detected icon + separator + template + stretch
-        assert debug_window.comparison_layout.count() > 0
+        # The detected icon has no candidates.
+        assert len(debug_window.comparison_panel.cards) == 1
 
     def test_update_comparison_filters_candidates_by_phash(
         self,
@@ -695,9 +668,16 @@ class TestDebugImageWindowComparison:
 
         debug_window._update_comparison(icon)
 
-        # Default pHash threshold is 15, so the distance-40 candidate is dropped;
-        # widgets = detected icon + settings + separator + 1 candidate + stretch.
-        assert debug_window.comparison_layout.count() == 5
+        # Default pHash threshold is 15, so the distance-40 candidate is dropped.
+        assert len(debug_window.comparison_panel.cards) == 2
+
+        # The control is the same one after each change, so it keeps the focus.
+        control = debug_window.comparison_panel.phash_spinbox
+        control.setValue(40)
+        assert len(debug_window.comparison_panel.cards) == 3
+        assert debug_window.comparison_panel.phash_spinbox is control
+        debug_window.comparison_panel.ncc_spinbox.setValue(1)
+        assert len(debug_window.comparison_panel.cards) == 2
 
     def test_update_comparison_with_multiple_resolutions(
         self,
@@ -745,7 +725,7 @@ class TestDebugImageWindowComparison:
         debug_window._update_comparison(mock_detected_icon)
 
         # Should have added widgets for both resolutions
-        assert debug_window.comparison_layout.count() > 0
+        assert len(debug_window.comparison_panel.cards) == 1
 
     def test_update_comparison_no_matching_template(
         self,
@@ -779,7 +759,7 @@ class TestDebugImageWindowComparison:
         debug_window._update_comparison(mock_detected_icon)
 
         # Should still add detected icon widget even if no template matches
-        assert debug_window.comparison_layout.count() > 0
+        assert len(debug_window.comparison_panel.cards) == 1
 
     def test_update_comparison_empty_templates(
         self,
@@ -802,7 +782,7 @@ class TestDebugImageWindowComparison:
         # Should not raise, just use default target size
         debug_window._update_comparison(mock_detected_icon)
 
-        assert debug_window.comparison_layout.count() > 0
+        assert len(debug_window.comparison_panel.cards) == 1
 
 
 class TestDebugImageWindowDisplayScreenshot:
@@ -1062,22 +1042,6 @@ class TestDebugImageWindowCloseEvent:
         mock_event.accept.assert_called_once()
 
 
-class TestDebugImageWindowAddSeparator:
-    """Tests for separator functionality."""
-
-    def test_add_separator(self, debug_window: DebugImageWindow) -> None:
-        """Test adding separator to comparison layout.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        initial_count = debug_window.comparison_layout.count()
-
-        debug_window._add_separator()
-
-        assert debug_window.comparison_layout.count() == initial_count + 1
-
-
 class TestDebugImageWindowSummary:
     """Tests for summary label functionality."""
 
@@ -1177,114 +1141,6 @@ class TestDebugImageWindowSummary:
             # Summary should have been updated with stockpile type (bold)
             text = debug_window.summary_label.text()
             assert f"<b>{t('debug_viewer.summary_type')}:</b>" in text
-
-
-class TestDebugImageWindowSettings:
-    """Tests for settings spinbox functionality."""
-
-    def test_settings_spinboxes_initialized_none(self, debug_window: DebugImageWindow) -> None:
-        """Test that settings spinboxes are initially None.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        assert debug_window.phash_spinbox is None
-        assert debug_window.ncc_spinbox is None
-
-    def test_create_settings_widget_creates_spinboxes(
-        self,
-        debug_window: DebugImageWindow,
-    ) -> None:
-        """Test that create_settings_widget creates spinboxes.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        widget = debug_window._create_settings_widget()
-        # Keep widget reference to prevent Qt from deleting it
-        debug_window.comparison_layout.addWidget(widget)
-
-        assert widget is not None
-        assert debug_window.phash_spinbox is not None
-        assert debug_window.ncc_spinbox is not None
-
-    def test_create_settings_widget_default_values(
-        self,
-        debug_window: DebugImageWindow,
-    ) -> None:
-        """Test that settings widget uses app settings defaults.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        from fs_tools.gui.windows.debug_image_window import (
-            DEFAULT_MAX_NCC_CANDIDATES,
-            DEFAULT_PHASH_THRESHOLD,
-        )
-
-        widget = debug_window._create_settings_widget()
-        # Keep widget reference to prevent Qt from deleting it
-        debug_window.comparison_layout.addWidget(widget)
-
-        assert debug_window.phash_spinbox is not None
-        assert debug_window.ncc_spinbox is not None
-        assert debug_window.phash_spinbox.value() == DEFAULT_PHASH_THRESHOLD
-        assert debug_window.ncc_spinbox.value() == DEFAULT_MAX_NCC_CANDIDATES
-
-    def test_create_settings_widget_custom_values(
-        self,
-        debug_window: DebugImageWindow,
-    ) -> None:
-        """Test that settings widget accepts custom values.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        widget = debug_window._create_settings_widget(phash_value=20, ncc_value=50)
-        # Keep widget reference to prevent Qt from deleting it
-        debug_window.comparison_layout.addWidget(widget)
-
-        assert debug_window.phash_spinbox is not None
-        assert debug_window.ncc_spinbox is not None
-        assert debug_window.phash_spinbox.value() == 20
-        assert debug_window.ncc_spinbox.value() == 50
-
-    def test_on_settings_changed_triggers_update(
-        self,
-        debug_window: DebugImageWindow,
-        mock_scan_result: ScanResult,
-        mock_detected_icon: DetectedIconInfo,
-    ) -> None:
-        """Test that settings change triggers comparison update.
-
-        Args:
-            debug_window: Window fixture.
-            mock_scan_result: Mock scan result.
-            mock_detected_icon: Mock detected icon.
-        """
-        debug_window.scan_result = mock_scan_result
-        debug_window.selected_icon = mock_detected_icon
-
-        with patch.object(debug_window, "_update_comparison") as mock_update:
-            debug_window._on_settings_changed()
-
-            mock_update.assert_called_once_with(mock_detected_icon)
-
-    def test_on_settings_changed_no_selected_icon(
-        self,
-        debug_window: DebugImageWindow,
-    ) -> None:
-        """Test that settings change does nothing without selected icon.
-
-        Args:
-            debug_window: Window fixture.
-        """
-        debug_window.selected_icon = None
-
-        with patch.object(debug_window, "_update_comparison") as mock_update:
-            debug_window._on_settings_changed()
-
-            mock_update.assert_not_called()
 
 
 class TestDebugImageWindowResize:
@@ -1472,3 +1328,45 @@ def test_summary_shows_scanned_text_as_text_and_not_as_markup(
     text = debug_window.summary_label.text()
     assert markup not in text
     assert text.count("&lt;img src=&#x27;x&#x27;&gt;&amp;") == 4
+
+
+class TestDebugImageWindowOneScanAtATime:
+    """One scan at a time, also when it is started from the command line."""
+
+    def test_browse_waits_for_the_scan(self, debug_window: DebugImageWindow) -> None:
+        """A second scan would drop the first thread while it runs, and crash."""
+        debug_window.database_path = "db.h5"
+        with patch(f"{MODULE}.ImageScanWorker") as worker:
+            debug_window.load_image("shot.png")
+
+        worker.return_value.start.assert_called_once_with()
+        assert debug_window.path_edit.text() == "shot.png"
+        assert not debug_window.browse_button.isEnabled()
+
+        with patch(f"{MODULE}.QMessageBox"):
+            debug_window._on_scan_error("no stockpile")
+        assert debug_window.browse_button.isEnabled()
+
+    def test_the_comparison_appears_when_the_database_loads_after_the_scan(
+        self,
+        debug_window: DebugImageWindow,
+        mock_scan_result: ScanResult,
+        mock_template: IconTemplate,
+    ) -> None:
+        """The database and the screenshot are read at the same time."""
+        debug_window._on_scan_finished(mock_scan_result)
+        assert debug_window.comparison_panel.cards == []
+
+        debug_window._on_databases_loaded({SupportedResolution.R_1080: [mock_template]})
+
+        assert len(debug_window.comparison_panel.cards) == 1
+
+    def test_escape_waits_for_the_threads(self, debug_window: DebugImageWindow) -> None:
+        """The window is freed when it closes, and its threads must have ended."""
+        worker = MagicMock()
+        worker.isRunning.return_value = True
+        debug_window.scan_worker = worker
+
+        debug_window.reject()
+
+        worker.wait.assert_called_once_with()

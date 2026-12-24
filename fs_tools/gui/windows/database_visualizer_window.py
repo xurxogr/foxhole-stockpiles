@@ -180,8 +180,8 @@ class DatabaseVisualizerWindow(QDialog):
         self.crated_crated = QCheckBox()
         self.crated_all.setChecked(True)
         self.crated_all.toggled.connect(self._on_crated_all_toggled)
-        self.crated_normal.toggled.connect(self._apply_filters)
-        self.crated_crated.toggled.connect(self._apply_filters)
+        self.crated_normal.toggled.connect(self._on_crated_choice_toggled)
+        self.crated_crated.toggled.connect(self._on_crated_choice_toggled)
         crated_layout.addWidget(self.crated_all)
         crated_layout.addWidget(self.crated_normal)
         crated_layout.addWidget(self.crated_crated)
@@ -255,7 +255,7 @@ class DatabaseVisualizerWindow(QDialog):
             self.all_templates.clear()
             self.filtered_templates.clear()
             self.template_list.clear()
-            self.selected_template = None
+            self.clear_selection()
             self.current_templates = None
             self.current_resolution = None
             # Reset resolution filter
@@ -275,6 +275,18 @@ class DatabaseVisualizerWindow(QDialog):
         if checked:
             self.crated_normal.setChecked(False)
             self.crated_crated.setChecked(False)
+        self._apply_filters()
+
+    def _on_crated_choice_toggled(self, checked: bool) -> None:
+        """Handle the checkbox of one kind of icon, which excludes the 'All' one.
+
+        Args:
+            checked (bool): Whether the checkbox is checked.
+        """
+        if checked:
+            self.crated_all.setChecked(False)
+        elif not self.crated_normal.isChecked() and not self.crated_crated.isChecked():
+            self.crated_all.setChecked(True)
         self._apply_filters()
 
     def _clear_filters(self) -> None:
@@ -339,7 +351,8 @@ class DatabaseVisualizerWindow(QDialog):
         self.progress_bar.setVisible(True)
         self.progress_bar.setRange(0, 0)  # Indeterminate progress
 
-        # Create and start loader thread
+        # A second load would replace this one while its thread is alive.
+        self.browse_button.setEnabled(False)
         self.loader_thread = DatabaseLoaderWorker(self.database_path)
         self.loader_thread.databases_loaded.connect(self._on_databases_loaded)
         self.loader_thread.error.connect(self._on_database_error)
@@ -353,6 +366,7 @@ class DatabaseVisualizerWindow(QDialog):
         Args:
             all_databases (dict): Dictionary of resolution to database mappings.
         """
+        self.browse_button.setEnabled(True)
         self.all_databases = all_databases
 
         # Populate resolution filter
@@ -376,6 +390,7 @@ class DatabaseVisualizerWindow(QDialog):
         Args:
             error_msg (str): Error message.
         """
+        self.browse_button.setEnabled(True)
         self.progress_bar.setVisible(False)
         self.results_label.setText(t("database_visualizer.error_loading", error=error_msg))
         logger.error("Failed to load database: %s", error_msg)
@@ -508,9 +523,21 @@ class DatabaseVisualizerWindow(QDialog):
         Args:
             event (object): Close event.
         """
-        # Wait for loader thread to finish if running
-        if self.loader_thread and self.loader_thread.isRunning():
-            self.loader_thread.wait()
+        self._wait_for_loader()
 
         if hasattr(event, "accept"):
             event.accept()
+
+    def done(self, result: int) -> None:
+        """Close the dialog with Escape, which sends no close event.
+
+        Args:
+            result (int): The result of the dialog.
+        """
+        self._wait_for_loader()
+        super().done(result)
+
+    def _wait_for_loader(self) -> None:
+        """Wait for the thread, which cannot outlive the window."""
+        if self.loader_thread and self.loader_thread.isRunning():
+            self.loader_thread.wait()

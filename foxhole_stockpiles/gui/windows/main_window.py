@@ -196,6 +196,7 @@ class MainWindow(QMainWindow):
         """Show configuration window as modal dialog centered on main window."""
         config_window = ConfigWindow(self)
         config_window.setWindowModality(Qt.WindowModality.ApplicationModal)
+        config_window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         # Center the config window on the main window
         main_geometry = self.geometry()

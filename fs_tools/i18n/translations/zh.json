@@ -138,7 +138,6 @@
     "invalid_vanilla_message": "选定的 PAK 文件不包含必需资源 ({missing})。\n\n请选择正确的原版游戏 PAK 文件：\nWar-WindowsNoEditor.pak\n\n此文件通常位于：\nSteam/steamapps/common/Foxhole/War/Content/Paks/",
     "invalid_mod_name_title": "无效的模组名称",
     "import_completed": "导入成功完成！",
-    "import_cancelled": "导入已取消",
     "import_error": "导入错误：{error}",
     "import_in_progress_title": "导入进行中",
     "import_in_progress_message": "导入正在运行。您确定要关闭吗？",

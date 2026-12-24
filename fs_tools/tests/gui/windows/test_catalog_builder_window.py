@@ -359,3 +359,26 @@ def test_close_event_worker_running_cancel(configured_window: CatalogBuilderWind
         mock_question.return_value = QMessageBox.StandardButton.No
         configured_window.closeEvent(mock_event)
         mock_event.ignore.assert_called_once()
+
+
+def test_a_cancelled_build_is_reported_once(configured_window: CatalogBuilderWindow) -> None:
+    """The window waits for the worker to report its end, without freezing."""
+    worker = MagicMock()
+    worker.isRunning.return_value = True
+    configured_window.build_worker = worker
+    configured_window.clear_logs()
+
+    configured_window.cancel_build()
+    assert configured_window.log_display.rowCount() == 0
+    worker.wait.assert_not_called()
+
+    configured_window.on_build_finished(False)
+    assert configured_window.log_display.rowCount() == 1
+
+
+def test_a_failed_build_is_not_called_cancelled(configured_window: CatalogBuilderWindow) -> None:
+    """Only the error is shown."""
+    configured_window.clear_logs()
+    configured_window.on_build_error("bad pak")
+    configured_window.on_build_finished(False)
+    assert configured_window.log_display.rowCount() == 1

@@ -51,6 +51,8 @@ class TemplateIconActions:
             self._show_replace_error(str(e))
             return
 
+        # The selection still holds the icon that was replaced.
+        view.clear_selection()
         view.reload_current_resolution()
 
         QMessageBox.information(

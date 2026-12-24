@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
-    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -28,7 +27,7 @@ from foxhole_stockpiles.i18n import on_language_changed, t
 from fs_tools.gui.utils.bgr_pixmap import bgr_to_pixmap
 from fs_tools.gui.utils.database_loader_worker import DatabaseLoaderWorker
 from fs_tools.gui.utils.image_scan_worker import ImageScanWorker
-from fs_tools.gui.widgets.icon_comparison_card import IconComparisonCard
+from fs_tools.gui.widgets.icon_comparison_panel import IconComparisonPanel
 from fs_tools.models.detected_icon_info import DetectedIconInfo
 from fs_tools.models.icon_template import IconTemplate
 from fs_tools.models.scan_result import ScanResult
@@ -63,11 +62,6 @@ def _draw_box(
     image[max(y1 - thickness, y0) : y1, x0:x1] = color
     image[y0:y1, x0 : min(x0 + thickness, x1)] = color
     image[y0:y1, max(x1 - thickness, x0) : x1] = color
-
-
-# Default tuning values for the debug viewer's match controls.
-DEFAULT_PHASH_THRESHOLD = 15
-DEFAULT_MAX_NCC_CANDIDATES = 50
 
 
 class DebugImageWindow(QDialog):
@@ -114,8 +108,7 @@ class DebugImageWindow(QDialog):
         self.browse_button.setText(t("common.browse"))
         self.items_group.setTitle(t("debug_viewer.detected_items"))
         self.screenshot_group.setTitle(t("debug_viewer.screenshot"))
-        self.comparison_group.setTitle(t("debug_viewer.icon_comparison"))
-        self.comparison_group.setToolTip(t("debug_viewer.icon_comparison_tooltip"))
+        self.comparison_panel.retranslate()
 
     def init_ui(self) -> None:
         """Initialize the user interface."""
@@ -151,8 +144,8 @@ class DebugImageWindow(QDialog):
         main_layout.addLayout(top_content, stretch=1)
 
         # Bottom: Icon comparison (full width)
-        comparison_panel = self._create_comparison_panel()
-        main_layout.addWidget(comparison_panel)
+        self.comparison_panel = IconComparisonPanel()
+        main_layout.addWidget(self.comparison_panel)
 
         # Apply translations
         self.retranslate()
@@ -204,30 +197,6 @@ class DebugImageWindow(QDialog):
 
         return self.screenshot_group
 
-    def _create_comparison_panel(self) -> QWidget:
-        """Create the icon comparison panel (full width at bottom).
-
-        Returns:
-            QWidget: The comparison panel widget.
-        """
-        self.comparison_group = QGroupBox()
-        self.comparison_group.setFixedHeight(305)
-        comparison_layout = QVBoxLayout(self.comparison_group)
-
-        comparison_scroll = QScrollArea()
-        comparison_scroll.setWidgetResizable(True)
-        self.comparison_widget = QWidget()
-        self.comparison_layout = QHBoxLayout(self.comparison_widget)
-        self.comparison_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        comparison_scroll.setWidget(self.comparison_widget)
-        comparison_layout.addWidget(comparison_scroll)
-
-        # Settings spinboxes (will be added to comparison layout dynamically)
-        self.phash_spinbox: QSpinBox | None = None
-        self.ncc_spinbox: QSpinBox | None = None
-
-        return self.comparison_group
-
     def _on_browse_screenshot(self) -> None:
         """Handle browse screenshot button click."""
         file_path, _ = QFileDialog.getOpenFileName(
@@ -237,8 +206,16 @@ class DebugImageWindow(QDialog):
             t("common.image_filter"),
         )
         if file_path:
-            self.path_edit.setText(file_path)
-            self._scan_screenshot(file_path)
+            self.load_image(file_path)
+
+    def load_image(self, file_path: str) -> None:
+        """Scan a screenshot and show what is detected.
+
+        Args:
+            file_path (str): Path to the screenshot file.
+        """
+        self.path_edit.setText(file_path)
+        self._scan_screenshot(file_path)
 
     def _scan_screenshot(self, file_path: str) -> None:
         """Start scanning the screenshot.
@@ -257,11 +234,12 @@ class DebugImageWindow(QDialog):
         # Clear previous results
         self.items_list.clear()
         self.screenshot_label.clear()
-        self._clear_comparison()
+        self.comparison_panel.clear()
         self.scan_result = None
         self.selected_icon = None
 
-        # Start scan worker
+        # A second scan would replace this one while its thread is alive.
+        self.browse_button.setEnabled(False)
         self.scan_worker = ImageScanWorker(file_path, Path(self.database_path))
         self.scan_worker.scan_finished.connect(self._on_scan_finished)
         self.scan_worker.error.connect(self._on_scan_error)
@@ -273,6 +251,7 @@ class DebugImageWindow(QDialog):
         Args:
             result (ScanResult): The scan result containing stockpile and icons.
         """
+        self.browse_button.setEnabled(True)
         self.scan_result = result
 
         # Update summary line
@@ -336,6 +315,7 @@ class DebugImageWindow(QDialog):
         Args:
             error_msg (str): Error message.
         """
+        self.browse_button.setEnabled(True)
         logger.error("Scan failed: %s", error_msg)
         QMessageBox.warning(
             self,
@@ -393,142 +373,16 @@ class DebugImageWindow(QDialog):
         self._update_comparison(icon_info)
 
     def _update_comparison(self, icon_info: DetectedIconInfo) -> None:
-        """Update the comparison panel with detected icon and templates from database.
-
-        Shows: Detected icon | Settings | Separator | All DB templates sorted by NCC
+        """Compare an icon with the templates of the resolution of the screenshot.
 
         Args:
             icon_info (DetectedIconInfo): The selected icon information.
         """
-        # Preserve current spinbox values before clearing (use fixed defaults otherwise)
-        phash_threshold = (
-            self.phash_spinbox.value() if self.phash_spinbox else DEFAULT_PHASH_THRESHOLD
-        )
-        max_ncc_candidates = (
-            self.ncc_spinbox.value() if self.ncc_spinbox else DEFAULT_MAX_NCC_CANDIDATES
-        )
-
-        self._clear_comparison()
-
-        if not self.all_databases or not self.scan_result:
+        resolution = self._get_screenshot_resolution()
+        if resolution is None or resolution not in self.all_databases:
+            self.comparison_panel.clear()
             return
-
-        # Get resolution and database
-        screenshot_res = self._get_screenshot_resolution()
-        if not screenshot_res or screenshot_res not in self.all_databases:
-            return
-
-        screenshot_templates = self.all_databases[screenshot_res]
-        target_size = screenshot_templates[0].image.shape[0] if screenshot_templates else 64
-
-        # Look up each candidate's template image by identity, for display only.
-        template_by_key = {
-            (tmpl.code, tmpl.mod, tmpl.crated, str(tmpl.faction)): tmpl
-            for tmpl in screenshot_templates
-        }
-
-        # The engine (fs_ocr.scan_debug) already did the matching; we only filter
-        # its candidates by the user's controls (no re-scan needed since each
-        # candidate carries its own pHash distance): keep those within the pHash
-        # threshold, take the closest max_ncc by pHash distance, then rank by NCC.
-        candidates = [c for c in icon_info.candidates if c.phash_distance <= phash_threshold]
-        candidates.sort(key=lambda c: c.phash_distance)
-        candidates = candidates[:max_ncc_candidates]
-        candidates.sort(key=lambda c: c.confidence, reverse=True)
-
-        matched_code = candidates[0].code if candidates else icon_info.code
-
-        # Display detected icon with the engine's matched code
-        detected_widget = IconComparisonCard(
-            image=icon_info.icon_image,
-            label=t("debug_viewer.detected"),
-            sublabel=matched_code,
-            ncc_score=None,
-            target_size=target_size,
-        )
-        self.comparison_layout.addWidget(detected_widget)
-
-        # Add settings widget (pHash threshold and max NCC candidates)
-        settings_widget = self._create_settings_widget(phash_threshold, max_ncc_candidates)
-        self.comparison_layout.addWidget(settings_widget)
-
-        # Add separator
-        self._add_separator()
-
-        # Display candidate templates ranked by NCC (the engine's scores)
-        for candidate in candidates:
-            template = template_by_key.get(
-                (candidate.code, candidate.mod, candidate.crated, candidate.faction)
-            )
-            if template is None:
-                logger.debug("No template image for candidate %s/%s", candidate.mod, candidate.code)
-                continue
-            template_widget = IconComparisonCard(
-                image=template.image,
-                label=candidate.mod,
-                sublabel=candidate.code,
-                ncc_score=candidate.confidence,
-                target_size=target_size,
-            )
-            self.comparison_layout.addWidget(template_widget)
-
-        self.comparison_layout.addStretch()
-
-    def _create_settings_widget(
-        self, phash_value: int | None = None, ncc_value: int | None = None
-    ) -> QWidget:
-        """Create a widget with pHash and NCC settings spinboxes.
-
-        Args:
-            phash_value (int | None): Initial pHash threshold value. Uses the default if None.
-            ncc_value (int | None): Initial max NCC candidates value. Uses the default if None.
-
-        Returns:
-            QWidget: Widget containing the settings controls.
-        """
-        # Use the fixed matching defaults when no explicit value is provided
-        if phash_value is None:
-            phash_value = DEFAULT_PHASH_THRESHOLD
-        if ncc_value is None:
-            ncc_value = DEFAULT_MAX_NCC_CANDIDATES
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        layout.setContentsMargins(10, 5, 10, 5)
-        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        # pHash threshold
-        phash_label = QLabel("pHash threshold:")
-        phash_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(phash_label)
-
-        self.phash_spinbox = QSpinBox()
-        self.phash_spinbox.setRange(0, 64)
-        self.phash_spinbox.setValue(phash_value)
-        self.phash_spinbox.setFixedWidth(80)
-        self.phash_spinbox.valueChanged.connect(self._on_settings_changed)
-        layout.addWidget(self.phash_spinbox, alignment=Qt.AlignmentFlag.AlignCenter)
-
-        # Max NCC candidates
-        ncc_label = QLabel("Max NCC candidates:")
-        ncc_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(ncc_label)
-
-        self.ncc_spinbox = QSpinBox()
-        self.ncc_spinbox.setRange(1, 100)
-        self.ncc_spinbox.setValue(ncc_value)
-        self.ncc_spinbox.setFixedWidth(80)
-        self.ncc_spinbox.valueChanged.connect(self._on_settings_changed)
-        layout.addWidget(self.ncc_spinbox, alignment=Qt.AlignmentFlag.AlignCenter)
-
-        return widget
-
-    def _on_settings_changed(self) -> None:
-        """Handle settings change - re-run matching with new thresholds."""
-        if not self.selected_icon or not self.scan_result:
-            return
-
-        # Re-run comparison with current settings
-        self._update_comparison(self.selected_icon)
+        self.comparison_panel.show_icon(icon=icon_info, templates=self.all_databases[resolution])
 
     def _get_screenshot_resolution(self) -> SupportedResolution | None:
         """Get the SupportedResolution matching the screenshot.
@@ -553,26 +407,6 @@ class DebugImageWindow(QDialog):
 
         return None
 
-    def _add_separator(self) -> None:
-        """Add a vertical separator to the comparison layout."""
-        separator = QWidget()
-        separator.setFixedWidth(2)
-        separator.setStyleSheet("background-color: palette(mid);")
-        self.comparison_layout.addWidget(separator)
-
-    def _clear_comparison(self) -> None:
-        """Clear the comparison panel."""
-        # Reset spinbox references before deleting widgets
-        self.phash_spinbox = None
-        self.ncc_spinbox = None
-
-        while self.comparison_layout.count():
-            child = self.comparison_layout.takeAt(0)
-            if child is not None:
-                widget = child.widget()
-                if widget is not None:
-                    widget.deleteLater()
-
     def load_databases(self) -> None:
         """Load all template databases in background thread."""
         if not self.database_path:
@@ -592,6 +426,9 @@ class DebugImageWindow(QDialog):
             all_databases (dict): Dictionary of resolution to database mappings.
         """
         self.all_databases = all_databases
+        # The scan may have ended first.
+        if self.selected_icon is not None:
+            self._update_comparison(self.selected_icon)
 
     def _on_database_error(self, error_msg: str) -> None:
         """Handle database loading error.
@@ -624,11 +461,22 @@ class DebugImageWindow(QDialog):
         Args:
             event (object): Close event.
         """
-        # Wait for threads to finish if running
-        if self.loader_thread and self.loader_thread.isRunning():
-            self.loader_thread.wait()
-        if self.scan_worker and self.scan_worker.isRunning():
-            self.scan_worker.wait()
+        self._wait_for_workers()
 
         if hasattr(event, "accept"):
             event.accept()
+
+    def done(self, result: int) -> None:
+        """Close the dialog with Escape, which sends no close event.
+
+        Args:
+            result (int): The result of the dialog.
+        """
+        self._wait_for_workers()
+        super().done(result)
+
+    def _wait_for_workers(self) -> None:
+        """Wait for the threads, which cannot outlive the window."""
+        for worker in (self.loader_thread, self.scan_worker):
+            if worker is not None and worker.isRunning():
+                worker.wait()

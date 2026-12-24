@@ -46,6 +46,16 @@ class ProcessLogWindow(QMainWindow):
         self.log_handler.setLevel(self._log_level)
         self.log_handler.log_message.connect(self.log_display.append_log)
 
+    def apply_settings(self, settings: AppSettings) -> None:
+        """Work with new settings from now on.
+
+        Args:
+            settings (AppSettings): The settings.
+        """
+        self.settings = settings
+        self._log_level = getattr(logging, settings.logging.log_level.upper(), logging.INFO)
+        self.log_handler.setLevel(self._log_level)
+
     def start_log_capture(self) -> None:
         """Show the application logs from now on, at the configured level."""
         root_logger = logging.getLogger()

@@ -19,6 +19,7 @@ class PakValidationView(Protocol):
     clear_mod_pak_button: QPushButton
     mod_pak_list_widget: QListWidget
     start_button: QPushButton
+    is_importing: bool
 
     def set_validation_status(self, text: str, color: str) -> None:
         """Show a validation status message.

@@ -86,7 +86,7 @@ def test_show_settings(window: ToolsMainWindow) -> None:
 def test_show_settings_reports_a_broken_config(window: ToolsMainWindow) -> None:
     """A configuration that cannot be loaded is reported instead of doing nothing."""
     with (
-        patch("fs_tools.gui.main_window.get_settings", side_effect=ValueError("bad field")),
+        patch("fs_tools.gui.main_window.reload_settings", side_effect=ValueError("bad field")),
         patch("fs_tools.gui.main_window.QMessageBox.critical") as mock_critical,
         patch("fs_tools.gui.main_window.SettingsDialog") as mock_cls,
     ):
@@ -141,3 +141,40 @@ def test_show_database_info(window: ToolsMainWindow) -> None:
             window.show_database_info()
             mock_cls.assert_called_once_with(window, initial_db_path="/db.h5")
             mock_cls.return_value.show.assert_called_once()
+
+
+def test_a_closed_window_is_freed(window: ToolsMainWindow, qtbot: Any) -> None:
+    """Each one holds a whole database, and they used to pile up."""
+    window.show_catalog_builder()
+    assert len(window._open_windows) == 1
+
+    window._open_windows[0].close()
+
+    qtbot.waitUntil(lambda: window._open_windows == [], timeout=2000)
+
+
+def test_open_windows_receive_the_new_settings(window: ToolsMainWindow) -> None:
+    """An import window that was open went on with the old catalog."""
+    window.show_catalog_builder()
+    opened = window._open_windows[0]
+    assert isinstance(opened, CatalogBuilderWindow)
+    before = opened.settings
+
+    with patch("fs_tools.gui.main_window.SettingsDialog"):
+        window.show_settings()
+
+    assert opened.settings is not before
+    opened.close()
+
+
+def test_a_broken_config_does_not_open_the_import_window(window: ToolsMainWindow) -> None:
+    """It is reported, as in the settings."""
+    with (
+        patch("fs_tools.gui.main_window.reload_settings", side_effect=ValueError("bad field")),
+        patch("fs_tools.gui.main_window.QMessageBox.critical") as critical,
+        patch("fs_tools.gui.main_window.IconImportWindow") as mock_cls,
+    ):
+        window.show_icon_import()
+
+    critical.assert_called_once()
+    mock_cls.assert_not_called()

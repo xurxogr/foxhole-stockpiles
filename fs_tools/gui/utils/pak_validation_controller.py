@@ -45,6 +45,14 @@ class PakValidationController(QObject):
         self.vanilla_validation_result: PakCoverage | None = None
         self.is_validating_vanilla = False
 
+    def apply_settings(self, settings: AppSettings) -> None:
+        """Check with other settings from now on.
+
+        Args:
+            settings (AppSettings): Settings holding the catalog file.
+        """
+        self._settings = settings
+
     def trigger_validation(self) -> None:
         """Check in a background thread which catalog icons the mod PAK files contain."""
         view = self._view
@@ -130,6 +138,15 @@ class PakValidationController(QObject):
         )
         view.vanilla_group.setVisible(False)
         self.update_start_button_state()
+
+    def set_controls_enabled(self, enabled: bool) -> None:
+        """Enable or disable every control that changes the selected files.
+
+        Args:
+            enabled (bool): Whether to enable or disable controls.
+        """
+        self._set_pak_controls_enabled(enabled)
+        self._set_vanilla_controls_enabled(enabled)
 
     def _set_pak_controls_enabled(self, enabled: bool) -> None:
         """Enable or disable PAK file controls.
@@ -248,12 +265,13 @@ class PakValidationController(QObject):
         """Update the start button enabled state based on validation results.
 
         The start button is disabled when:
+        - An import is running
         - Validation is in progress (mod or vanilla)
         - The mod PAK files could not be checked or hold no catalog icon
         - The mod PAK files lack overlays and no valid vanilla PAK is selected
         """
         start_button = self._view.start_button
-        if self.is_validating or self.is_validating_vanilla:
+        if self._view.is_importing or self.is_validating or self.is_validating_vanilla:
             start_button.setEnabled(False)
             return
 

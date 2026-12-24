@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from foxhole_stockpiles import __version__
-from foxhole_stockpiles.core.settings import get_settings, reload_settings
+from foxhole_stockpiles.core.settings import reload_settings
 from foxhole_stockpiles.core.settings.app_settings import AppSettings
 from foxhole_stockpiles.core.settings.config_path import default_config_path
 from foxhole_stockpiles.i18n import on_language_changed, t
@@ -28,6 +28,7 @@ from fs_tools.gui.windows.database_info_window import DatabaseInfoWindow
 from fs_tools.gui.windows.database_visualizer_window import DatabaseVisualizerWindow
 from fs_tools.gui.windows.debug_image_window import DebugImageWindow
 from fs_tools.gui.windows.icon_import_window import IconImportWindow
+from fs_tools.gui.windows.process_log_window import ProcessLogWindow
 from fs_tools.gui.windows.settings_dialog import SettingsDialog
 
 logger = logging.getLogger(__name__)
@@ -232,30 +233,33 @@ class ToolsMainWindow(QMainWindow):
             window (QWidget): The window to show.
         """
         self._open_windows.append(window)
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         window.destroyed.connect(lambda: self._open_windows.remove(window))
         window.setWindowModality(Qt.WindowModality.NonModal)
         window.show()
 
     def show_icon_import(self) -> None:
         """Open the icon import / database builder window."""
-        self._open(IconImportWindow(self))
+        if self._load_settings() is not None:
+            self._open(IconImportWindow(self))
 
     def show_catalog_builder(self) -> None:
         """Open the catalog builder window."""
-        self._open(CatalogBuilderWindow(self))
+        if self._load_settings() is not None:
+            self._open(CatalogBuilderWindow(self))
 
     def show_database_info(self) -> None:
         """Open the database information dialog."""
         self._open(DatabaseInfoWindow(self, initial_db_path=self._configured_database_path()))
 
-    def show_settings(self) -> None:
-        """Open the fs-tools configuration dialog.
+    def _load_settings(self) -> AppSettings | None:
+        """Read the settings again, as fs shares them, reporting a file that cannot be loaded.
 
-        A configuration that cannot be loaded is reported and the dialog stays
-        closed: saving defaults over it would lose the values it holds.
+        Returns:
+            AppSettings | None: The settings, or None after telling the user why not.
         """
         try:
-            get_settings()
+            return reload_settings()
         except Exception as e:  # noqa: BLE001 - surface any load failure to the user
             logger.error("Could not load the configuration: %s", e)
             QMessageBox.critical(
@@ -263,15 +267,29 @@ class ToolsMainWindow(QMainWindow):
                 t("tools_window.config_error_title"),
                 t("tools_window.config_error_message", path=default_config_path(), error=e),
             )
+            return None
+
+    def show_settings(self) -> None:
+        """Open the fs-tools configuration dialog.
+
+        A configuration that cannot be loaded is reported and the dialog stays
+        closed: saving defaults over it would lose the values it holds.
+        """
+        if self._load_settings() is None:
             return
 
         dialog = SettingsDialog(self)
         dialog.setWindowModality(Qt.WindowModality.ApplicationModal)
         dialog.exec()
+        dialog.deleteLater()
 
-        # Settings may have changed; refresh the cached settings and re-evaluate
+        # Settings may have changed; give them to the open windows and re-evaluate
         # which tools are now available.
-        reload_settings()
+        settings = self._load_settings()
+        if settings is not None:
+            for window in self._open_windows:
+                if isinstance(window, ProcessLogWindow):
+                    window.apply_settings(settings)
         self._refresh_tool_availability()
 
     def show_database_visualizer(self) -> None:

@@ -80,7 +80,7 @@ class ImageScanWorker(QThread):
             # The engine reports each item's icon coordinates directly. The icon
             # box is square; its size scales with the screenshot height relative
             # to the base resolution.
-            box_size = int(ICON_BOX_SCALE * image.shape[0])
+            box_size = round(ICON_BOX_SCALE * image.shape[0])
 
             detected_icons: list[DetectedIconInfo] = []
             for i, item in enumerate(result.items):

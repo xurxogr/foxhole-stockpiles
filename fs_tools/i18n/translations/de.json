@@ -138,7 +138,6 @@
     "invalid_vanilla_message": "Die ausgewählte PAK-Datei enthält nicht die erforderlichen Assets ({missing}).\n\nBitte wählen Sie die korrekte Vanilla-Spiel-PAK-Datei:\nWar-WindowsNoEditor.pak\n\nDiese Datei befindet sich typischerweise in:\nSteam/steamapps/common/Foxhole/War/Content/Paks/",
     "invalid_mod_name_title": "Ungültiger Mod-Name",
     "import_completed": "Import erfolgreich abgeschlossen!",
-    "import_cancelled": "Import wurde abgebrochen",
     "import_error": "Importfehler: {error}",
     "import_in_progress_title": "Import läuft",
     "import_in_progress_message": "Ein Import läuft. Sind Sie sicher, dass Sie schließen möchten?",

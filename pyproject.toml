@@ -87,6 +87,10 @@ version = {attr = "foxhole_stockpiles.__version__"}
 include = ["foxhole_stockpiles*", "fs_tools*"]
 exclude = ["fs_tools.tests*"]
 
+[tool.setuptools.package-data]
+foxhole_stockpiles = ["i18n/translations/*.json"]
+fs_tools = ["i18n/translations/*.json"]
+
 # Remove package-dir since we're using flat layout
 [tool.mypy]
 python_version = "3.12"

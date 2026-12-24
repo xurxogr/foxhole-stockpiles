@@ -2111,3 +2111,35 @@ def test_usable_resolutions_pass_validation(
     configured_window.settings.database_builder.target_resolutions = configured
 
     assert configured_window.validate_inputs() == (True, "")
+
+
+def test_an_import_cannot_be_started_twice(configured_window: IconImportWindow) -> None:
+    """Clearing the list used to enable Start again while the import was running."""
+    configured_window.mod_pak_files = ["mod.pak"]
+    configured_window.mod_name_input.setText("Mod")
+    configured_window.db_path_input.setText("/tmp/test.h5")
+
+    with patch("fs_tools.gui.windows.icon_import_window.IconImportWorker") as worker:
+        configured_window.start_import()
+        assert not configured_window.clear_mod_pak_button.isEnabled()
+        assert not configured_window.db_browse_button.isEnabled()
+
+        configured_window.clear_all_mod_paks()
+        assert not configured_window.start_button.isEnabled()
+        configured_window.start_import()
+
+    worker.assert_called_once()
+    assert worker.call_args.kwargs["mod_pak_files"] == ["mod.pak"]
+
+    configured_window.on_import_finished(True)
+    assert configured_window.clear_mod_pak_button.isEnabled()
+    assert configured_window.start_button.isEnabled()
+
+
+def test_a_failed_import_is_not_called_cancelled(configured_window: IconImportWindow) -> None:
+    """Only the error is shown."""
+    configured_window.clear_logs()
+    configured_window.on_import_error("disk full")
+    configured_window.on_import_finished(False)
+
+    assert configured_window.log_display.rowCount() == 1

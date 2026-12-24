@@ -40,6 +40,7 @@ class CatalogBuilderWindow(ProcessLogWindow):
         super().__init__(settings=get_settings(), log_module="catalog_builder", parent=parent)
         self.build_worker: CatalogBuilderWorker | None = None
         self.pak_file: str | None = None
+        self._cancelled = False
 
         self.init_ui()
 
@@ -225,6 +226,8 @@ class CatalogBuilderWindow(ProcessLogWindow):
             QMessageBox.warning(self, t("common.validation_error"), error_msg)
             return
 
+        self._cancelled = False
+
         # Disable inputs
         self.start_button.setEnabled(False)
         self.cancel_button.setEnabled(True)
@@ -254,9 +257,10 @@ class CatalogBuilderWindow(ProcessLogWindow):
         """Cancel the running build process."""
         if self.build_worker and self.build_worker.isRunning():
             logger.warning("User requested build cancellation")
+            # The worker reports its end, which can take until its next step.
+            self.cancel_button.setEnabled(False)
+            self._cancelled = True
             self.build_worker.stop()
-            self.build_worker.wait()
-            self.on_build_finished(False)
 
     def on_build_finished(self, success: bool) -> None:
         """Handle build process completion.
@@ -268,8 +272,9 @@ class CatalogBuilderWindow(ProcessLogWindow):
 
         if success:
             self.log_success(t("catalog_builder.build_completed"))
-        else:
+        elif self._cancelled:
             self.log_warning(t("catalog_builder.build_cancelled"))
+        # Otherwise it failed, and the error is already shown.
 
         # Re-enable inputs
         self.start_button.setEnabled(True)

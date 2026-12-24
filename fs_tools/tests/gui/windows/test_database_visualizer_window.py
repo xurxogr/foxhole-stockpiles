@@ -1436,3 +1436,23 @@ def test_a_failed_reload_is_shown_and_keeps_the_list(
 
     assert visualizer_window.all_templates == [(0, mock_template)]
     assert "cannot read" in visualizer_window.results_label.text()
+
+
+def test_choosing_a_kind_of_icon_replaces_all(visualizer_window: DatabaseVisualizerWindow) -> None:
+    """'All' used to stay checked, and the choice did nothing."""
+    visualizer_window.crated_crated.setChecked(True)
+    assert not visualizer_window.crated_all.isChecked()
+
+    visualizer_window.crated_crated.setChecked(False)
+    assert visualizer_window.crated_all.isChecked()
+
+
+def test_browse_waits_for_the_database(visualizer_window: DatabaseVisualizerWindow) -> None:
+    """A second load would drop the first thread while it runs, and crash."""
+    visualizer_window.database_path = "db.h5"
+    with patch("fs_tools.gui.windows.database_visualizer_window.DatabaseLoaderWorker"):
+        visualizer_window.load_databases()
+    assert not visualizer_window.browse_button.isEnabled()
+
+    visualizer_window._on_database_error("broken")
+    assert visualizer_window.browse_button.isEnabled()

@@ -77,7 +77,6 @@ def run_debug_viewer(image: Path, database: Path) -> None:
     """
     app = _bootstrap()
     window = DebugImageWindow(parent=None, database_path=str(database))
-    if hasattr(window, "load_image"):
-        window.load_image(str(image))
+    window.load_image(str(image))
     window.show()
     sys.exit(app.exec())

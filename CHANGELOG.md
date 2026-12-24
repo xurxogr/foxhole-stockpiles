@@ -44,6 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stops the rest.
 - The activity feed shows why a scan could not start and which outputs failed, which only the log
   did.
+- **fs-tools: closing or crashing with two processes at once.** An import could be started again
+  while it was running, and choosing another screenshot or database while one was loading closed
+  the application.
+- fs-tools: the screenshot given to the debug command is opened, a cancelled build is reported
+  once, a failed one is not called cancelled, the crate filter works without unchecking "All",
+  the match controls keep the focus, a replaced icon is no longer shown as it was, windows
+  already open use the new settings and closed ones free their memory.
+- The languages of fs-tools were missing when installed as a Python package.
 - Stopping a monitor, or quitting, does not wait for the next check of the file.
 - The interface tab of the settings opens in your language.
 - An output is not called when its filter leaves out everything.

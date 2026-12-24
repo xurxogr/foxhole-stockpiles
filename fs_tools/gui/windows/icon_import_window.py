@@ -3,7 +3,6 @@
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import Signal
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -38,9 +37,6 @@ logger = logging.getLogger(__name__)
 class IconImportWindow(ProcessLogWindow):
     """Window for importing new icons to the database."""
 
-    # Signal emitted when database is successfully updated (passes the database path)
-    database_updated = Signal(Path)
-
     def __init__(self, parent: QWidget | None = None) -> None:
         """Initialize the icon import window.
 
@@ -53,12 +49,22 @@ class IconImportWindow(ProcessLogWindow):
         self.import_worker: IconImportWorker | None = None
         self.vanilla_pak_file: str | None = None
         self.mod_pak_files: list[str] = []
+        self.is_importing = False
 
         self.pak_validation = PakValidationController(
             view=self, settings=self.settings, parent=self
         )
 
         self.init_ui()
+
+    def apply_settings(self, settings: AppSettings) -> None:
+        """Work with new settings from now on.
+
+        Args:
+            settings (AppSettings): The settings.
+        """
+        super().apply_settings(settings)
+        self.pak_validation.apply_settings(settings)
 
     def init_ui(self) -> None:
         """Initialize the user interface."""
@@ -406,8 +412,8 @@ class IconImportWindow(ProcessLogWindow):
             e (QDragEnterEvent | None): Drag event
         """
         if e:
-            # Don't accept drags while validating
-            if self.pak_validation.is_validating:
+            # Don't accept drags while the files are in use
+            if self.pak_validation.is_validating or self.is_importing:
                 e.ignore()
             else:
                 e.accept()
@@ -421,8 +427,8 @@ class IconImportWindow(ProcessLogWindow):
         if not event:
             return
 
-        # Don't accept drops while validating
-        if self.pak_validation.is_validating:
+        # Don't accept drops while the files are in use
+        if self.pak_validation.is_validating or self.is_importing:
             event.ignore()
             return
 
@@ -442,11 +448,18 @@ class IconImportWindow(ProcessLogWindow):
         if added:
             self.pak_validation.trigger_validation()
 
-    def _re_enable_inputs(self) -> None:
-        """Re-enable input controls after import completes or fails."""
-        self.start_button.setEnabled(True)
-        self.mod_name_input.setEnabled(True)
-        self.db_path_input.setEnabled(True)
+    def _set_importing(self, importing: bool) -> None:
+        """Keep the inputs of the import as they are while it runs.
+
+        Args:
+            importing (bool): Whether an import is running.
+        """
+        self.is_importing = importing
+        self.mod_name_input.setEnabled(not importing)
+        self.db_path_input.setEnabled(not importing)
+        self.db_browse_button.setEnabled(not importing)
+        self.pak_validation.set_controls_enabled(not importing)
+        self.pak_validation.update_start_button_state()
 
     def validate_inputs(self) -> tuple[bool, str]:
         """Validate user inputs before starting import.
@@ -504,6 +517,9 @@ class IconImportWindow(ProcessLogWindow):
 
     def start_import(self) -> None:
         """Start the icon import process."""
+        if self.is_importing:
+            return
+
         # Validate inputs
         is_valid, error_msg = self.validate_inputs()
         if not is_valid:
@@ -525,7 +541,7 @@ class IconImportWindow(ProcessLogWindow):
         # Create the worker before changing anything, so a refusal has nothing to undo.
         try:
             self.import_worker = IconImportWorker(
-                mod_pak_files=self.mod_pak_files,
+                mod_pak_files=self.mod_pak_files.copy(),
                 mod_name=mod_name,
                 catalog_path=catalog_path,
                 database_path=db_path,
@@ -537,12 +553,7 @@ class IconImportWindow(ProcessLogWindow):
             logger.error("Invalid mod name: %s", e)
             return
 
-        self._current_import_db_path = db_path  # Store for signal emission
-
-        # Disable inputs and start button
-        self.start_button.setEnabled(False)
-        self.mod_name_input.setEnabled(False)
-        self.db_path_input.setEnabled(False)
+        self._set_importing(True)
 
         self.clear_logs()
         self.start_log_capture()
@@ -573,15 +584,9 @@ class IconImportWindow(ProcessLogWindow):
 
         if success:
             self.log_success(t("database_builder.import_completed"))
-        else:
-            self.log_warning(t("database_builder.import_cancelled"))
+        # Otherwise it failed, and the error is already shown: it cannot be cancelled.
 
-        # Re-enable inputs
-        self._re_enable_inputs()
-
-        # Emit signal when database was successfully updated
-        if success and hasattr(self, "_current_import_db_path"):
-            self.database_updated.emit(self._current_import_db_path)
+        self._set_importing(False)
 
     def on_import_error(self, error_msg: str) -> None:
         """Handle import process error.
