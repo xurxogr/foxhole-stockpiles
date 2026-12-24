@@ -30,7 +30,7 @@ repo is the desktop runtime + tooling around it. There is no REST server.
 ```
 
 The in-repo `fs_ocr` package was **removed** (commit `b0e8b6e`). OCR is now the
-external `fs-ocr>=1.1.0` (Rust). The runtime's only contact point is
+external `fs-ocr>=1.1.1` (Rust). The runtime's only contact point is
 `services/scanner.py`, which adapts the engine's `fs_ocr.Stockpile` to the
 runtime `Stockpile` model. The FastAPI server was **removed** in favor of local
 capture-and-scan. The HDF5 template DB is built and edited by the external
@@ -62,7 +62,7 @@ capture-and-scan. The HDF5 template DB is built and edited by the external
 
 - `architecture.md` — package boundaries, capture & SAV data flow, patterns
 - `backend.md` — CLI commands, GUI capture flow, output routing
-- `data.md` — config schema (v16), Pydantic models, HDF5 template DB
+- `data.md` — config schema (v19), Pydantic models, HDF5 template DB
 - `dependencies.md` — libraries, external tools, Rust sibling packages
 
 ## Five files to read first
@@ -71,4 +71,4 @@ capture-and-scan. The HDF5 template DB is built and edited by the external
 2. `services/capture.py` + `services/local_scan.py` — capture + local scan→output
 3. `gui/widgets/capture_panel.py` — hotkey capture panel (the main UI)
 4. `services/output_coordinator.py` — output sink fan-out
-5. `core/settings/app_settings.py` — configuration root (v16)
+5. `core/settings/app_settings.py` — configuration root (v19)

@@ -25,7 +25,6 @@ class Stockpile(BaseModel):
     refinery: Refinery | None
     factory_orders: list[FactoryOrder] | None
     errors: list[str] | None = None
-    raw_timestamp: int | None = None  # ticks, excluded from serialization
     def to_key(self) -> str           # type:hex:coords:name — SAV change-tracking
 ```
 
@@ -77,7 +76,7 @@ The external `fs-ocr` exposes `StockpileScanner`, `ScanConfig`,
 ### AppSettings root (schema **v19**)
 ```python
 class AppSettings(BaseSettings):
-    config_version: int        # CURRENT_VERSION = 16
+    config_version: int        # CURRENT_VERSION = 19
     logging: LoggingSettings
     output: OutputSettings
     scanner: ScannerSettings
@@ -122,7 +121,7 @@ discriminated-union wrapper, with the selection shared by every output: `public_
 ### Sources & migration
 Priority: env `FS_<SECTION>__<KEY>` → JSON file (platform config dir,
 `json_settings_source.py`) → defaults. Stepwise upgrade via `config_migrator/` package
-(v1 → … → 16). v9→v10 drops `api_server`/`api_auth`; v10→v11 drops
+(v1 → … → 19). v9→v10 drops `api_server`/`api_auth`; v10→v11 drops
 `stockpile_types`; v11→v12 drops `notifications`; v12→v13 drops `gui.config_level`;
 v13→v14 reworks webhook `forward` auth into `header`; v14→v15 drops
 `scanner.early_exit_threshold` and `sav_processing.emit_all_on_start`; v15→v16 drops
@@ -164,7 +163,7 @@ Entries: `CodeName`, `DisplayName`, `DisplayNameLocales`, `FactionVariant`, `Ite
 ## SAV data
 
 Parsed via `services/sav_parser.py` → `fs-sav` (Rust). `SaveFileProcessor`
-produces `list[Stockpile]` with `hex`/`coords`/`is_reserve`/`raw_timestamp`
+produces `list[Stockpile]` with `hex`/`coords`/`is_reserve`
 populated (no `x`/`y`); change-tracking keyed by `Stockpile.to_key()`.
 
 ## Key files

@@ -46,7 +46,7 @@ resolution.
 
 ## Relationship to the main package
 
-`fs_tools` is a standalone top-level package (sibling to `fs_ocr`). It depends
-on shared code in `foxhole_stockpiles` (models, enums, settings, i18n), on
-`fs_ocr` and on `fs_assets`. The main `foxhole_stockpiles` package must
+`fs_tools` is a standalone top-level package (sibling to `foxhole_stockpiles`).
+It depends on shared code there (models, enums, settings, i18n) and on the
+external `fs-ocr` and `fs-assets` packages. The main `foxhole_stockpiles` package must
 **not** import from `fs_tools`.

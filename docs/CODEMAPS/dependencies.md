@@ -8,24 +8,24 @@ Source of truth: `pyproject.toml`. Python **3.12+**.
 
 | Package | Min | Role |
 |---|---|---|
-| numpy | 2.5.0 | arrays / image buffers |
+| numpy | 2.5.5 | arrays / image buffers |
 | pillow | 13.0.0 | image I/O + **screen grab** (`ImageGrab`) + drawing of the stockpile images |
-| pydantic | 2.13.4 | models / validation |
-| pydantic-settings | 2.14.2 | env + file config |
-| platformdirs | 4.10.0 | platform config dir |
-| pyperclip | 1.8 | clipboard reads |
-| typer | 0.26.7 | CLI framework (`fs`, `fs-tools`) |
-| **pywinctl** | **0.4** | **window detection (find the Foxhole window); Windows-only `capture` extra** |
-| **pynput** | **1.7.7** | **global capture hotkey; Windows-only `capture` extra** |
-| **fs-ocr** | 1.1.0 | external Rust OCR engine (replaces in-repo `fs_ocr`) |
+| pydantic | 2.14.4 | models / validation |
+| pydantic-settings | 2.16.4 | env + file config |
+| platformdirs | 4.16.0 | platform config dir |
+| pyperclip | 1.11.0 | clipboard reads |
+| typer | 0.29.5 | CLI framework (`fs`, `fs-tools`) |
+| **pywinctl** | **0.4.1** | **window detection (find the Foxhole window); Windows-only `capture` extra** |
+| **pynput** | **1.8.2** | **global capture hotkey; Windows-only `capture` extra** |
+| **fs-ocr** | 1.1.1 | external Rust OCR engine (replaces in-repo `fs_ocr`) |
 | **fs-sav** | 0.4.1 | Rust `.sav` parser |
-| **fs-assets** | 0.4.0 | Rust game-asset tools: catalog + icon-template DB (CLI `fs-assets`; backs the `fs_tools` GUI) |
-| google-api-python-client | 2.197.0 | Google Sheets output handler |
-| google-auth-httplib2 | 0.4.0 | Google auth transport |
-| google-auth-oauthlib | 1.4.0 | Google OAuth installed-app flow |
-| httplib2 | 0.32.0 | Google API transport |
-| PySide6 | 6.6 | desktop GUI (LGPL) |
-| httpx | 0.28.1 | async HTTP (webhooks) |
+| **fs-assets** | 0.5.2 | Rust game-asset tools: catalog + icon-template DB (CLI `fs-assets`; backs the `fs_tools` GUI) |
+| google-api-python-client | 2.204.1 | Google Sheets output handler |
+| google-auth-httplib2 | 0.4.4 | Google auth transport |
+| google-auth-oauthlib | 1.6.0 | Google OAuth installed-app flow |
+| httplib2 | 0.32.1 | Google API transport |
+| PySide6 | 6.12.1 | desktop GUI (LGPL) |
+| httpx | 0.29.0 | async HTTP (webhooks) |
 
 **Removed in the server-removal refactor:** `fastapi`, `uvicorn[standard]`,
 `python-multipart`, `jinja2`, `slowapi`.
@@ -34,10 +34,10 @@ into the `fs-ocr` Rust engine), `discord-webhook` (notifications stack dropped).
 
 ## Sibling / external Rust packages
 
-- **fs-ocr** (PyPI `fs-ocr>=1.1.0`) — the OCR engine. `StockpileScanner`,
+- **fs-ocr** (PyPI `fs-ocr>=1.1.1`) — the OCR engine. `StockpileScanner`,
   `ScanConfig`, `Stockpile`, `StockpileItem`. Backs `services/scanner.py`.
 - **fs-sav** (PyPI `fs-sav>=0.4.1`) — backs `services/sav_parser.py`.
-- **fs-assets** (PyPI `fs-assets>=0.4.0`) — reads the game `.pak` directly to
+- **fs-assets** (PyPI `fs-assets>=0.5.2`) — reads the game `.pak` directly to
   build the catalog (`build_catalog`) and the icon-template DB (`add_mod`,
   `modify_icon`, `read_templates`, `database_statistics`, `pak_coverage`).
   Result shapes are in `fs_assets.types`. Replaced the Python engine in
@@ -102,7 +102,7 @@ Packaging: `tool.setuptools.packages.find` includes `foxhole_stockpiles*` +
 
 ```jsonc
 // <platform config dir>/foxhole-stockpiles/ (legacy ~/.fs_config is moved there)
-{ "config_version": 16,
+{ "config_version": 19,
   "scanner": { "database_path": "...templates.h5", "capture_key": "F9", "confidence_gap": 0.0 },
   "output": { "handlers": [ /* console/file/webhook/return/sheets */ ] },
   "sav_processing": { /* save dir / map data resolution */ } }

@@ -23,7 +23,7 @@ foxhole_stockpiles ──depends──> fs-ocr (external Rust PyPI pkg)
   which reads the game PAK directly (no repak/umodel/UAssetGUI); the GUI windows
   read/edit the DB through `fs_tools/core/template_store.py` (wraps
   `fs_assets.read_templates` / `database_statistics` / `modify_icon`).
-- **fs-ocr** — external Rust OCR engine (PyPI `fs-ocr>=1.1.0`). NOT in this repo
+- **fs-ocr** — external Rust OCR engine (PyPI `fs-ocr>=1.1.1`). NOT in this repo
   (the former in-repo `fs_ocr` package was deleted in commit `b0e8b6e`).
 
 ## Design philosophy
@@ -63,13 +63,12 @@ The same `LocalScanService` backs the GUI "scan a file" menu action and the
 War.sav (+ map data)
   ▼ services/savefile_processor.py (SaveFileProcessor)
   ▼ services/sav_parser.py ──delegates──> fs-sav (Rust lib)
-  ▼ list[Stockpile] with hex/coords/is_reserve/raw_timestamp populated
+  ▼ list[Stockpile] with hex/coords/is_reserve populated
   ▼ services/output_coordinator.py → handlers/*
 ```
 
-SAV-sourced `Stockpile`s carry map metadata (`hex`, `coords`, `is_reserve`) and a
-`raw_timestamp` (excluded from serialization) used for change-tracking via
-`Stockpile.to_key()`. OCR-sourced items carry `x`/`y` pixel coords instead.
+SAV-sourced `Stockpile`s carry map metadata (`hex`, `coords`, `is_reserve`);
+`Stockpile.to_key()` identifies each one when tracking changes. OCR-sourced items carry `x`/`y` pixel coords instead.
 
 ## Clipboard pipeline (stockpile export → stockpile data)
 
@@ -102,7 +101,7 @@ Top-level sections: `logging`, `output`, `scanner`, `database_builder`
 
 Source priority (highest→lowest): env (`FS_<SECTION>__<KEY>`) → JSON file in
 platform config dir → defaults. Stepwise migration via `config_migrator/` package
-(`CURRENT_VERSION = 16`; v9→v10 drops `api_server`/`api_auth`, v10→v11 drops
+(`CURRENT_VERSION = 19`; v9→v10 drops `api_server`/`api_auth`, v10→v11 drops
 `stockpile_types`, v11→v12 drops `notifications`, v12→v13 drops `gui.config_level`,
 v13→v14 reworks webhook `forward` auth into `header`, v14→v15 drops
 `scanner.early_exit_threshold` and `sav_processing.emit_all_on_start`, v15→v16 drops
